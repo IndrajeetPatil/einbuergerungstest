@@ -357,6 +357,14 @@ export default defineConfig({
         },
       },
       {
+        // The stylesheet limits are measured values; a named constant for each
+        // would only repeat the rule name beside it.
+        files: ["stylelint.config.ts"],
+        rules: {
+          "no-magic-numbers": "off",
+        },
+      },
+      {
         // The lint policy is one declarative list; splitting it across modules
         // would hide which rules are on.
         files: ["vite.config.ts"],
