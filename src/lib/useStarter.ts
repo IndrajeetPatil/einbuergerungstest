@@ -91,4 +91,3 @@ function useStarter(
 }
 
 export { useStarter };
-export type { StartRequest };

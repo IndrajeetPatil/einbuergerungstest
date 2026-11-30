@@ -141,4 +141,4 @@ function poolFor(questions: readonly Question[], state: StateCode): Question[] {
 }
 
 export { MASTERY_LABEL, masteryOf, needsReview, poolFor, priority, weakest };
-export type { Mastery, Stats, WeakSpot };
+export type { Mastery, Stats };
