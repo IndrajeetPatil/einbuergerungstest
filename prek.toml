@@ -71,6 +71,16 @@ entry = "make lint"
 files = "\\.([cm]?[jt]sx?|json|css|ya?ml|toml)$"
 pass_filenames = false
 
+# The limits describe the whole stylesheet, so any CSS or config change
+# re-measures it.
+[[repos.hooks]]
+id = "css-quality"
+name = "CSS quality (Stylelint)"
+language = "system"
+entry = "make css-quality"
+files = "(\\.css|^stylelint\\.config\\.ts|^package\\.json)$"
+pass_filenames = false
+
 [[repos.hooks]]
 id = "typecheck"
 name = "TypeScript and Python type checks"

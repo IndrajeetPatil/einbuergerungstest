@@ -36,6 +36,8 @@
 
 /* The base's warm ink-and-ember dark set. Light and dark values swap together
    and are never mixed across modes. */
+/* stylelint-disable projectwallace/no-duplicate-custom-properties -- the dark
+   set deliberately redeclares each light token under `.dark` */
 .dark {
   --color-bg: #171410;
   --color-bg-alt: #1d1a15;
@@ -51,6 +53,7 @@
   --color-slate: #a3bedd;
   --color-plum: #dda7cd;
 }
+/* stylelint-enable projectwallace/no-duplicate-custom-properties */
 
 @layer base {
   :root {
@@ -127,7 +130,8 @@
     color: var(--color-ink);
     /* Only the border animates: fading text and fill separately would pass
        through low-contrast mixes when a button turns primary. */
-    transition: border-color 120ms;
+    transition-property: border-color;
+    transition-duration: 120ms;
   }
   .btn:hover:not(:disabled) {
     border-color: var(--color-accent);
@@ -216,7 +220,8 @@
   .progress-bar::-webkit-progress-value {
     background: var(--color-accent);
     border-radius: 9999px;
-    transition: width 300ms;
+    transition-property: width;
+    transition-duration: 300ms;
   }
   .progress-bar::-moz-progress-bar {
     background: var(--color-accent);
@@ -246,11 +251,13 @@
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
     background-size: 12px;
-    transition: border-color 120ms;
+    transition-property: border-color;
+    transition-duration: 120ms;
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%235d574c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   /* The same chevron in the dark muted ink. */
   .dark .select {
+    /* stylelint-disable-next-line projectwallace/no-duplicate-custom-properties -- the dark override redeclares the light chevron */
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23a9a294' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
@@ -272,8 +279,12 @@
       width: 12px;
       height: 12px;
       margin-left: auto;
-      background: var(--chevron) center / 12px no-repeat;
-      transition: rotate 150ms;
+      background-image: var(--chevron);
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 12px;
+      transition-property: rotate;
+      transition-duration: 150ms;
     }
     .select:open {
       border-color: var(--color-accent);

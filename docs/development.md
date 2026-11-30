@@ -48,7 +48,7 @@ with narrow exceptions explained next to their configuration.
 | Boundaries | Zod schemas validate the catalogue, store inputs, IndexedDB documents, backup files and `localStorage` | — |
 | Unit tests | Vitest, shuffled order, coverage floors that only rise | `test-unit` |
 | Dead code and health | fallow: unused files, exports and dependencies, duplication, cyclomatic and cognitive ≤ 5, CRAP ≤ 21 | `fallow` |
-| CSS | Project Wallace: maintainability ≥ 98, complexity 100 | `css-quality` |
+| CSS | Stylelint with every `@projectwallace/stylelint-plugin` rule as an error, each limit set to the measured value in `stylelint.config.ts` | `css-quality` |
 | Python lint | Ruff `ALL` with preview, mccabe ≤ 5, lazy imports required | `lint-python` |
 | Python types | ty with every rule; pyrefly 100% type coverage | `typecheck-python`, `typecoverage-python` |
 | Python tests | pytest strict mode, warnings as errors | `test-scripts` |
@@ -60,6 +60,30 @@ with narrow exceptions explained next to their configuration.
 | Secrets | gitleaks over the whole history | `secret-scan` |
 | Workflows | actionlint (syntax and shell), zizmor (security) | `workflow-lint`, `workflow-audit` |
 | Dependencies | pnpm audit, uv audit | `audit-js`, `audit-python` |
+
+### CSS quality limits
+
+`stylelint.config.ts` enables every rule of
+[`@projectwallace/stylelint-plugin`](https://github.com/projectwallace/stylelint-plugin)
+as an error and sets each limit to what `src/index.css` measures today, so any
+growth fails `make css-quality`. It lints the source stylesheet, because the QA
+tasks run it without building first and the built CSS carries hundreds of
+generated Tailwind properties whose count would move with every dependency
+update.
+
+- When a limit fails, first remove the cause: share a value through a custom
+  property, drop dead rules, or merge duplicates.
+
+- Raise a limit only for a deliberate design change, and say why in the pull
+  request. The average rules accept whole numbers only, so they sit at the next
+  integer above the measured value; several count rules accept 1 at the least,
+  so a kind the stylesheet does not use also sits at 1. The ratio and average
+  specificity limits are the measured values rounded to four decimals in the
+  permissive direction.
+
+- Two exceptions are narrow and commented in place: `@theme` tokens are not
+  reported as unused, because Tailwind turns them into utilities that the TSX
+  uses, and the `.dark` token set may redeclare the light tokens.
 
 `make ci` runs everything the pull-request workflows run except end-to-end
 tests, Lighthouse, and security, which have their own targets. If Lighthouse
