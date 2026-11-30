@@ -65,4 +65,3 @@ function useSummary(): SummaryState {
 }
 
 export { useSummary };
-export type { SummaryState };

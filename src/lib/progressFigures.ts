@@ -41,4 +41,3 @@ function progressFigures(
 }
 
 export { progressFigures };
-export type { ProgressFigures };

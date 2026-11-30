@@ -1,6 +1,6 @@
 ##@ Quality
 
-RUMDL_VERSION := 0.3.5
+RUMDL_VERSION := 0.3.10
 
 .PHONY: qa
 qa: qa-js qa-python lint-markdown spell-check ## Run every static quality gate (no network)
