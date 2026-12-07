@@ -46,6 +46,7 @@ describe("bundled question catalogue", () => {
 
   test("only keeps picture-label or numeric options in fixed order", () => {
     const fixed = questions.filter((entry) => entry.keepOrder);
+
     expect(
       fixed.every((entry) =>
         entry.de.o.every((option) =>
@@ -60,6 +61,7 @@ describe(shuffle, () => {
   test("returns a permutation and leaves its input untouched", () => {
     const input = [1, 2, 3, 4, 5, 6];
     const shuffled = shuffle(input, seeded(3));
+
     expect(shuffled.toSorted((left, right) => left - right)).toStrictEqual(
       input,
     );
@@ -79,6 +81,7 @@ describe(weightedSample, () => {
       count: 3,
       rng: seeded(5),
     });
+
     expect(new Set(picked).size).toBe(3);
   });
 });
@@ -86,6 +89,7 @@ describe(weightedSample, () => {
 describe(drawExam, () => {
   test("draws 30 distinct general questions, then 3 for the state", () => {
     const exam = drawExam(questions, "BE", seeded(11));
+
     expect(new Set(ids(exam)).size).toBe(EXAM.total);
     expect(
       exam.slice(0, EXAM.general).every((entry) => entry.state === null),
@@ -98,6 +102,7 @@ describe(drawExam, () => {
   test("never asks the same wording twice", () => {
     for (let run = 1; run <= 200; run += 1) {
       const exam = drawExam(questions, "BE", seeded(run));
+
       expect(new Set(exam.map((entry) => entry.de.q)).size).toBe(EXAM.total);
     }
   });
@@ -105,6 +110,7 @@ describe(drawExam, () => {
   test("differs between draws", () => {
     const first = drawExam(questions, "BY", seeded(1));
     const second = drawExam(questions, "BY", seeded(2));
+
     expect(ids(first)).not.toStrictEqual(ids(second));
   });
 });
@@ -120,6 +126,7 @@ describe(optionOrder, () => {
         optionOrder(text, true, seeded(run + 1)).join(""),
       ),
     );
+
     expect(orders.size).toBeGreaterThan(5);
     expect(optionOrder(text, false)).toStrictEqual([0, 1, 2, 3]);
   });
@@ -134,6 +141,7 @@ describe(practiceQuestions, () => {
       stats,
       size: 400,
     });
+
     expect(picked).toHaveLength(308);
     expect(ids(picked)).not.toStrictEqual(expect.arrayContaining(["g1"]));
   });
@@ -141,6 +149,7 @@ describe(practiceQuestions, () => {
   test("picks only shaky or missed questions for the mistakes focus", () => {
     const stats = { g1: statOf("1"), g2: statOf("0"), g3: statOf("11") };
     const picked = practiceQuestions({ ...base, focus: "mistakes", stats });
+
     expect(ids(picked).toSorted()).toStrictEqual(["g1", "g2"]);
   });
 
@@ -151,6 +160,7 @@ describe(practiceQuestions, () => {
       focus: "all",
       stats: {},
     });
+
     expect(picked).toHaveLength(310);
     expect(new Set(picked.map((entry) => entry.state))).toStrictEqual(
       new Set([null, "SN"]),
@@ -159,6 +169,7 @@ describe(practiceQuestions, () => {
 
   test("picks the 10 state questions for the state focus", () => {
     const picked = practiceQuestions({ ...base, focus: "state", stats: {} });
+
     expect(picked.map((entry) => entry.state)).toStrictEqual(
       Array.from({ length: 10 }, () => "HH"),
     );
@@ -171,6 +182,7 @@ describe(practiceQuestions, () => {
       stats: {},
       selected: ["g5", "HH2"],
     });
+
     expect(ids(picked).toSorted()).toStrictEqual(["HH2", "g5"]);
   });
 
@@ -184,6 +196,7 @@ describe(practiceQuestions, () => {
       stats,
       size: 20,
     });
+
     expect(new Set(ids(picked)).size).toBe(20);
     expect(picked.filter((entry) => entry.id in stats)).toHaveLength(10);
   });
@@ -196,6 +209,7 @@ describe(practiceQuestions, () => {
       stats,
       size: 20,
     });
+
     expect(ids(picked)).toStrictEqual(
       expect.arrayContaining(["g10", "g20", "g30"]),
     );

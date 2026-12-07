@@ -41,6 +41,7 @@ describe(chartModel, () => {
 
   test("maps full marks to the top and the exam day inside the plot", () => {
     const examX = required(model.examX);
+
     expect(required(lastExam).y).toBe(CHART.top);
     expect(examX).toBeGreaterThan(required(lastExam).x);
     expect(examX).toBeLessThan(WIDTH - CHART.right);
@@ -53,6 +54,7 @@ describe(chartModel, () => {
       width: WIDTH,
       now: NOW,
     });
+
     expect([model.tickStepDays, later.tickStepDays]).toStrictEqual([1, 14]);
   });
 
@@ -67,6 +69,7 @@ describe(chartModel, () => {
 describe(nearestPoint, () => {
   test("finds the closest point", () => {
     const target = required(firstExam);
+
     expect(nearestPoint(model.exams, target.x, target.y)).toBe(target);
   });
 

@@ -1,4 +1,4 @@
-minimum_prek_version = "0.5.11"
+minimum_prek_version = "0.5.12"
 default_install_hook_types = ["pre-commit", "pre-push", "commit-msg"]
 default_stages = ["pre-commit"]
 
@@ -17,12 +17,12 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "bbae6c7d03f733058116f922c835a7fd500ce30a" # frozen: v0.3.10
+rev = "10e90d8bc9f1e08f45b243a79d7340e6d8df4020" # frozen: v0.3.11
 hooks = [{ id = "rumdl-check" }]
 
 [[repos]]
 repo = "https://github.com/crate-ci/typos"
-rev = "276087d9a4f06398b3e04825487805e2d7375888" # frozen: v1.52.2
+rev = "530a344fe896d73d3051f14d9985d10463c95fba" # frozen: v1.53.0
 hooks = [{ id = "typos" }]
 
 [[repos]]
@@ -30,9 +30,7 @@ repo = "https://github.com/compilerla/conventional-pre-commit"
 rev = "33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8" # frozen: v4.5.0
 hooks = [
   # No Node or project dependencies; strict mode also checks merge and fixup messages.
-  { id = "conventional-pre-commit", stages = [
-    "commit-msg",
-  ], args = [
+  { id = "conventional-pre-commit", stages = ["commit-msg"], args = [
     "--strict",
     "--verbose",
   ] },

@@ -34,15 +34,20 @@ beforeEach(() => {
 describe(preferredTheme, () => {
   test("follows the system until the reader chooses", () => {
     expect(preferredTheme()).toBe("light");
+
     prefersDark(true);
+
     expect([systemTheme(), preferredTheme()]).toStrictEqual(["dark", "dark"]);
+
     saveTheme("light");
+
     expect([storedTheme(), preferredTheme()]).toStrictEqual(["light", "light"]);
   });
 
   test("ignores a malformed stored value", () => {
     store.set("lid.theme", "sepia");
     prefersDark(true);
+
     expect([storedTheme(), preferredTheme()]).toStrictEqual([null, "dark"]);
   });
 });
@@ -50,20 +55,25 @@ describe(preferredTheme, () => {
 describe(saveTheme, () => {
   test("stores a choice that differs from the system", () => {
     saveTheme("dark");
+
     expect(storedTheme()).toBe("dark");
   });
 
   test("keeps the choice when the system later matches it", () => {
     saveTheme("dark");
     prefersDark(true);
+
     expect(storedTheme()).toBe("dark");
   });
 
   test("returns to the system when the choice matches it", () => {
     saveTheme("dark");
     saveTheme("light");
+
     expect(storedTheme()).toBeNull();
+
     prefersDark(true);
+
     expect(preferredTheme()).toBe("dark");
   });
 });

@@ -7,6 +7,7 @@ import { statOf } from "./testing.ts";
 describe(focusCounts, () => {
   test("counts the questions available to each focus", () => {
     const stats = { g1: statOf("0"), g2: statOf("1"), g3: statOf("11") };
+
     expect(focusCounts(questions, "BE", stats)).toStrictEqual({
       smart: 310,
       new: 307,

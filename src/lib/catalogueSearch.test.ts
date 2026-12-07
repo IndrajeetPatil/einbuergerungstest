@@ -31,6 +31,7 @@ describe(searchCatalogue, () => {
       {},
       { query: "coat of arms", mastery: "all" },
     );
+
     expect(german.length).toBeGreaterThan(0);
     expect(english.some((entry) => entry.de.q.includes("Wappen"))).toBe(true);
   });
@@ -45,6 +46,7 @@ describe(searchCatalogue, () => {
 
   test("filters by mastery", () => {
     const stats = { g1: statOf("0") };
+
     expect(
       searchCatalogue(pool, stats, { query: "", mastery: "missed" }).map(
         (entry) => entry.id,
