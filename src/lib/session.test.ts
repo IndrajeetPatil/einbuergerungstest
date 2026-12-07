@@ -49,6 +49,7 @@ describe(check, () => {
       now: 1000,
       rng: seeded(2),
     });
+
     expect(checked.items).toHaveLength(11);
     expect(checked.items[1 + RETRY_GAP]).toMatchObject({
       qid: entry.id,
@@ -66,11 +67,13 @@ describe(check, () => {
       choose(goTo(once, 1 + RETRY_GAP, 2000), wrongOf(entry)),
       options,
     );
+
     expect(again.items).toHaveLength(11);
   });
 
   test("ignores checking without a chosen option", () => {
     const session = practice([first()]);
+
     expect(check(session, { question: first(), shuffleOptions: true })).toBe(
       session,
     );
@@ -83,6 +86,7 @@ describe(check, () => {
       shuffleOptions: false,
       now: 10,
     });
+
     expect(choose(checked, wrongOf(entry)).items[0]?.chosen).toBe(entry.answer);
   });
 });
@@ -98,6 +102,7 @@ describe(createSession, () => {
       shuffleOptions: true,
       now: 1000,
     });
+
     expect(session.deadline).toBe(1000 + 60 * 60_000);
   });
 });
@@ -105,6 +110,7 @@ describe(createSession, () => {
 describe(goTo, () => {
   test("clamps the target and adds the time spent", () => {
     const moved = goTo(practice(questions.slice(0, 3)), 99, 500);
+
     expect([moved.index, moved.items[0]?.timeMs, moved.shownAt]).toStrictEqual([
       2, 500, 500,
     ]);
@@ -114,6 +120,7 @@ describe(goTo, () => {
 describe(toggleFlag, () => {
   test("flags and unflags the current question", () => {
     const session = practice([first()]);
+
     expect(toggleFlag(session).items[0]?.flagged).toBe(true);
     expect(toggleFlag(toggleFlag(session)).items[0]?.flagged).toBe(false);
   });
@@ -122,6 +129,7 @@ describe(toggleFlag, () => {
 describe(toAnswer, () => {
   test("converts an item into the API shape", () => {
     const item = required(practice([first()]).items.at(0));
+
     expect(toAnswer(item, 3)).toStrictEqual({
       questionId: first().id,
       position: 3,
@@ -147,15 +155,21 @@ describe("persistence", () => {
   test("round-trips the session in progress", () => {
     const session = practice([first()]);
     save(session);
+
     expect(load()).toStrictEqual(session);
+
     save(null);
+
     expect(load()).toBeNull();
   });
 
   test("ignores malformed saved state", () => {
     store.set("lid.activeSession.v1", "{not json");
+
     expect(load()).toBeNull();
+
     store.set("lid.activeSession.v1", JSON.stringify({ id: "x" }));
+
     expect(load()).toBeNull();
   });
 });
@@ -164,6 +178,7 @@ describe(nextStep, () => {
   test("advances, then asks to submit an exam or finishes practice", () => {
     const two = practice(questions.slice(0, 2));
     const exam = { ...goTo(two, 1), mode: "exam" } as const;
+
     expect([
       nextStep(two),
       nextStep(goTo(two, 1)),
@@ -186,6 +201,7 @@ describe(endSession, () => {
     });
     endSession(practice([entry]), actions);
     endSession(answered, actions);
+
     expect(calls).toStrictEqual(["exit", "finish"]);
   });
 });

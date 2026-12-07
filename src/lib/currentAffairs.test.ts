@@ -14,6 +14,7 @@ const fact: CurrentFact = {
 describe(currentAffairs, () => {
   test("lists general questions whose official key is still current", () => {
     const affairs = currentAffairs();
+
     expect(affairs.map((affair) => affair.question.id)).toStrictEqual([
       "g72",
       "g73",

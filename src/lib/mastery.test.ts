@@ -57,6 +57,7 @@ describe(priority, () => {
 describe(weakest, () => {
   test("lists missed-last-time questions first", () => {
     const stats = { g1: statOf("10"), g2: statOf("0"), g3: statOf("11") };
+
     expect(
       weakest(poolFor(questions, "BE"), stats, 5).map(
         (spot) => spot.question.id,
