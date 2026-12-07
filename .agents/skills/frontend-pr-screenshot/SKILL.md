@@ -62,29 +62,31 @@ backup file under **Ihre Daten · Your data** (build one with `toBackup` from
 
 ### Step 3 - Capture screenshots
 
-Load the CLI's own guide first (`agent-browser skills get core`), then:
+Load the CLI's own guide first (`agent-browser skills get core`), isolate the
+browser in its own session, then capture:
 
 ```bash
-agent-browser set viewport 1280 900
-agent-browser open http://127.0.0.1:5199/
-agent-browser screenshot --full "$SHOT_DIR/dashboard-desktop.png"
+SESSION=$(agent-browser session id --scope worktree --prefix shots)
+agent-browser --session "$SESSION" set viewport 1280 900
+agent-browser --session "$SESSION" open http://127.0.0.1:5199/
+agent-browser --session "$SESSION" screenshot --full "$SHOT_DIR/dashboard-desktop.png"
 
-agent-browser set viewport 390 844
-agent-browser open http://127.0.0.1:5199/
-agent-browser screenshot --full "$SHOT_DIR/dashboard-mobile.png"
+agent-browser --session "$SESSION" set viewport 390 844
+agent-browser --session "$SESSION" open http://127.0.0.1:5199/
+agent-browser --session "$SESSION" screenshot --full "$SHOT_DIR/dashboard-mobile.png"
 ```
 
 Drive interactive states before capturing them, for example practice feedback:
 
 ```bash
-agent-browser set viewport 1280 900
-agent-browser open http://127.0.0.1:5199/
-agent-browser find role button click --name "Start practice"
-agent-browser wait --text "Prüfen · Check"   # the session starts after an API call
-agent-browser press 1
-agent-browser press Enter
-agent-browser wait --text "Weiter · Next"
-agent-browser screenshot --full "$SHOT_DIR/practice-feedback.png"
+agent-browser --session "$SESSION" set viewport 1280 900
+agent-browser --session "$SESSION" open http://127.0.0.1:5199/
+agent-browser --session "$SESSION" find role button click --name "Start practice"
+agent-browser --session "$SESSION" wait --text "Prüfen · Check"   # the session starts after an API call
+agent-browser --session "$SESSION" press 1
+agent-browser --session "$SESSION" press Enter
+agent-browser --session "$SESSION" wait --text "Weiter · Next"
+agent-browser --session "$SESSION" screenshot --full "$SHOT_DIR/practice-feedback.png"
 ```
 
 Useful states: dashboard, practice question, practice feedback, mock exam with
@@ -136,7 +138,9 @@ discussion. Re-running is harmless.
 ### Step 6 - Clean up
 
 ```bash
-kill "$SERVER_PID" 2>/dev/null || true
+agent-browser --session "$SESSION" close 2>/dev/null || true
+# `vp preview` spawns a child Node server; stop anything still bound to 5199.
+kill "$SERVER_PID" $(lsof -ti:5199 2>/dev/null) 2>/dev/null || true
 ```
 
 ## Troubleshooting
