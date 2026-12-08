@@ -95,6 +95,10 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     reporters: isCI ? ["dot", "github-actions"] : ["default"],
+    // `vitest doctor` measured worker threads faster than the default forks for
+    // this suite. Isolation stays on, so module state still cannot leak
+    // between files.
+    pool: "threads",
     // Undo `vi.spyOn` and module mocks before each test so they cannot leak.
     restoreMocks: true,
     unstubGlobals: true,
