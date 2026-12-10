@@ -24,7 +24,7 @@ workflow-lint: ## Lint workflow syntax and shell with the pinned actionlint imag
 .PHONY: workflow-audit
 workflow-audit: ## Audit workflows with zizmor's online checks
 	@token="$${GH_TOKEN:-$$(gh auth token)}"; \
-	GH_TOKEN="$$token" $(UV) tool run zizmor@$(ZIZMOR_VERSION) $(ZIZMOR_ARGS) .github/workflows/
+	GH_TOKEN="$$token" $(UV) tool run zizmor@$(ZIZMOR_VERSION) --pedantic $(ZIZMOR_ARGS) .github/workflows/
 
 .PHONY: audit-js
 audit-js: ## Audit JavaScript dependencies for known vulnerabilities
