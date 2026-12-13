@@ -20,7 +20,7 @@ then iterate until `make ci` passes.
 | Python packages | `cd scripts && uv lock --upgrade`, then raise the floors in `pyproject.toml` | `scripts/uv.lock` |
 | prek hooks | `make hooks-update` (frozen SHAs), including `conventional-pre-commit` and `ruff-pre-commit` | — |
 | prek | Latest release | `PREK_VERSION` in `makefiles/hooks.mk`, `minimum_prek_version` in `prek.toml`; `commitlint.yml` and `prek.yml` install `prek-action`'s `latest-known` version in CI |
-| GitHub Actions | Latest stable release of every action in `.github/workflows/` | Full commit SHA plus `# vX.Y.Z` comment |
+| GitHub Actions | Latest stable release of every action and `IndrajeetPatil/workflows` release in `.github/workflows/` | Full commit SHA plus `# vX.Y.Z` comment |
 | Local tools | `uv`, poppler, typos, lychee, gitleaks | `make doctor` lists the toolchain versions |
 
 Also check the pinned `rumdl`, `zizmor`, `actionlint`, and `gitleaks` versions
@@ -49,8 +49,11 @@ project dependencies and lockfiles:
   prek. Never replace it with `latest` or a version absent from that table: the
   action silently skips SHA256 verification for those.
 
-- Never reference third-party actions by floating tags (`@main`, `@v*`); pin
-  the full commit SHA of the release tag and update both the SHA and comment.
+- Never reference any action or reusable workflow (including
+  `IndrajeetPatil/workflows`) by floating tags (`@main`, `@v*`); check the
+  latest release in `IndrajeetPatil/workflows`
+  (`gh release view --repo IndrajeetPatil/workflows`), pin the full commit SHA
+  of the release tag, and update both the SHA and comment.
 
 - Do not mirror Node or pnpm versions into workflows; `setup-vp` reads
   `.node-version` and `package.json`.
