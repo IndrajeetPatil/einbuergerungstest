@@ -1,4 +1,4 @@
-name: Frontend QA
+name: frontend-qa
 
 # Merge gate for pull requests into the protected `main` branch. Runs on pull
 # requests only; direct pushes to `main` are validated locally with `make ci`.
