@@ -1,5 +1,6 @@
+import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 // This file configures Vite+ as a whole: the dev and build servers, the
@@ -278,13 +279,16 @@ export default defineConfig({
       // would reorder meaningful sequences, ternaries are how JSX renders
       // conditionally, inferred return types are already checked by
       // `typeCheck`, user-facing copy is the content of this app rather than
-      // something to extract, and inline event handlers are idiomatic React.
+      // something to extract, and the React Compiler memoises JSX props
+      // automatically.
       "sort-keys": "off",
       "no-ternary": "off",
       "typescript/explicit-function-return-type": "off",
       "react/react-in-jsx-scope": "off",
       "react/jsx-no-literals": "off",
       "react-perf/jsx-no-new-function-as-prop": "off",
+      "react-perf/jsx-no-new-object-as-prop": "off",
+      "react-perf/jsx-no-new-array-as-prop": "off",
       // TypeScript owns parameter and return types; JSDoc must not repeat them.
       "jsdoc/require-param-type": "off",
       "jsdoc/require-returns-type": "off",
@@ -378,5 +382,12 @@ export default defineConfig({
       },
     ],
   },
-  plugins: [react(), tailwindcss()],
+  // The React Compiler memoises components and hooks at build time, so the
+  // code has no manual useCallback or useMemo. The build fails on any
+  // component or hook it cannot compile.
+  plugins: [
+    react(),
+    babel({ presets: [reactCompilerPreset({ panicThreshold: "all_errors" })] }),
+    tailwindcss(),
+  ],
 });
