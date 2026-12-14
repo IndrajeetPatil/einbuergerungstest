@@ -1,6 +1,6 @@
 // Application state and every action the views can trigger, composed from
 // the summary, view and session hooks.
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { api } from "./api.ts";
 import { questions } from "./catalogue.ts";
@@ -49,12 +49,12 @@ interface PersistedSession {
 function usePersistedSession(): PersistedSession {
   const [active, setActive] = useState<ActiveSession | null>(load);
   const current = useRef(active);
-  const persist = useCallback((session: ActiveSession | null) => {
+  const persist = (session: ActiveSession | null) => {
     current.current = session;
     save(session);
     setActive(session);
-  }, []);
-  const latest = useCallback(() => current.current, []);
+  };
+  const latest = () => current.current;
   return { active, persist, latest };
 }
 
@@ -77,7 +77,7 @@ function useTrainer(): Trainer {
     onError: setError,
   });
 
-  const discard = useCallback(async (): Promise<void> => {
+  const discard = async (): Promise<void> => {
     if (active === null) {
       return;
     }
@@ -89,7 +89,7 @@ function useTrainer(): Trainer {
       setError(`Could not discard the session: ${describeError(error_)}`);
     }
     await refresh();
-  }, [active, persist, refresh, setError, setView]);
+  };
 
   return {
     summary,

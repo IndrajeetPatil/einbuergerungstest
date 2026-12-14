@@ -1,5 +1,5 @@
 // A ticking countdown to a wall-clock deadline.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 const TICK_MS = 1000;
 
@@ -21,12 +21,13 @@ function useCountdown(deadline: number, onExpire: () => void): number {
     };
   }, []);
   const left = Math.max(0, deadline - now);
+  const handleExpire = useEffectEvent(onExpire);
   useEffect(() => {
     if (left === 0 && !expired.current) {
       expired.current = true;
-      onExpire();
+      handleExpire();
     }
-  }, [left, onExpire]);
+  }, [left]);
   return left;
 }
 

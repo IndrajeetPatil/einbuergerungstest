@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { CSSProperties, ReactElement } from "react";
 
 import { CHART, MARK } from "#lib/chartModel.ts";
@@ -29,7 +28,7 @@ function ChartTooltip(
   props: Readonly<{ point: ChartPoint; width: number }>,
 ): ReactElement {
   const { point, width } = props;
-  const style = useMemo(() => position(point, width), [point, width]);
+  const style = position(point, width);
   const { session } = point;
   const exam = session.mode === "exam";
   return (

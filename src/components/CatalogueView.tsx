@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import type { ReactElement } from "react";
 
 import { questions, stateName } from "#lib/catalogue.ts";
@@ -29,11 +29,8 @@ function CatalogueView(
     mastery: "all",
   });
   const deferred = useDeferredValue(filter);
-  const pool = useMemo(() => poolFor(questions, state), [state]);
-  const shown = useMemo(
-    () => searchCatalogue(pool, stats, deferred),
-    [deferred, pool, stats],
-  );
+  const pool = poolFor(questions, state);
+  const shown = searchCatalogue(pool, stats, deferred);
   return (
     <main className="mx-auto max-w-5xl px-5 pt-10 pb-24 md:px-8">
       <h1 className="text-title">Fragenkatalog</h1>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactElement } from "react";
 
 import { DEFAULT_SIZE, FOCI, focusChoice } from "#lib/practiceFoci.ts";
@@ -34,14 +34,10 @@ function PracticeCard(
   const choice = focusChoice(focus);
   const empty = counts[focus] === 0;
   const blocked = disabled || empty;
-  const focusChoices = useMemo(
-    () =>
-      FOCI.map((entry) => ({
-        value: entry.value,
-        label: focusLabel(entry, counts[entry.value]),
-      })),
-    [counts],
-  );
+  const focusChoices = FOCI.map((entry) => ({
+    value: entry.value,
+    label: focusLabel(entry, counts[entry.value]),
+  }));
   return (
     <div className="flex min-w-0 flex-col rounded-md border border-line bg-surface p-6">
       <h2 className="text-heading">Üben</h2>

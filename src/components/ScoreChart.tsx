@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactElement } from "react";
 
 import { chartModel } from "#lib/chartModel.ts";
@@ -25,10 +25,7 @@ function ScoreChart(
   const { sessions, examDate } = props;
   const [wrapper, width] = useElementWidth<HTMLDivElement>();
   const [hover, setHover] = useState<ChartPoint | null>(null);
-  const model = useMemo(
-    () => chartModel({ sessions, examDate, width }),
-    [examDate, sessions, width],
-  );
+  const model = chartModel({ sessions, examDate, width });
   return (
     <div
       ref={wrapper}
