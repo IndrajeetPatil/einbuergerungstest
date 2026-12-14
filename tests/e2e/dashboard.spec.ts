@@ -101,26 +101,26 @@ test("follows the system theme until dark mode is toggled", async ({
     name: "Dunkler Modus · Dark mode",
   });
 
-  await expect(html).toHaveClass("dark");
+  await expect(html).toContainClass("dark");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
 
   await toggle.click();
 
-  await expect(html).not.toHaveClass("dark");
+  await expect(html).not.toContainClass("dark");
 
   await page.reload();
 
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await expect(html).not.toHaveClass("dark");
+  await expect(html).not.toContainClass("dark");
 
   await toggle.click();
 
-  await expect(html).toHaveClass("dark");
+  await expect(html).toContainClass("dark");
 
   // Back at the system theme, nothing is pinned: it follows the system again.
   await page.emulateMedia({ colorScheme: "light" });
 
-  await expect(html).not.toHaveClass("dark");
+  await expect(html).not.toContainClass("dark");
 
   await expectAccessible(page);
 });
