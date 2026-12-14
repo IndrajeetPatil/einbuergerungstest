@@ -1,6 +1,6 @@
 // The colour theme: applied to <html>, remembered once chosen, following the
 // system setting until then and kept in step across open tabs.
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Theme } from "./schemas.ts";
 import {
@@ -55,11 +55,11 @@ function useTheme(): { dark: boolean; toggle: () => void } {
       globalThis.removeEventListener("storage", sync);
     };
   }, []);
-  const toggle = useCallback(() => {
+  const toggle = () => {
     const next = otherTheme(theme);
     saveTheme(next);
     setTheme(next);
-  }, [theme]);
+  };
   return { dark: theme === "dark", toggle };
 }
 

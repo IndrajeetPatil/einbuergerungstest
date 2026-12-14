@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { ReactElement } from "react";
 
 import { useBackup } from "#lib/useBackup.ts";
@@ -22,22 +21,19 @@ function DashboardScreen(props: Readonly<ScreenProps>): ReactElement {
     onReplaced: trainer.handleProgressReplaced,
     onError: trainer.handleError,
   });
-  const actions = useMemo<DashboardActions>(
-    () => ({
-      handleResume: () => {
-        trainer.setView({ name: "session" });
-      },
-      handleDiscard: trainer.handleDiscard,
-      handleStartExam: trainer.handleStartExam,
-      handleStartPractice: trainer.handleStartPractice,
-      handlePractiseSelected: (ids) => {
-        trainer.handleStartPractice("selected", ids.length, ids);
-      },
-      handleSettings: trainer.handleSettings,
-      backup,
-    }),
-    [trainer, backup],
-  );
+  const actions: DashboardActions = {
+    handleResume: () => {
+      trainer.setView({ name: "session" });
+    },
+    handleDiscard: trainer.handleDiscard,
+    handleStartExam: trainer.handleStartExam,
+    handleStartPractice: trainer.handleStartPractice,
+    handlePractiseSelected: (ids) => {
+      trainer.handleStartPractice("selected", ids.length, ids);
+    },
+    handleSettings: trainer.handleSettings,
+    backup,
+  };
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 md:px-8">
       <DashboardIntro examDate={examDate} />

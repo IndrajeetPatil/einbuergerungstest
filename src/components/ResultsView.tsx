@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { ReactElement } from "react";
 
 import { question as findQuestion } from "#lib/catalogue.ts";
@@ -61,10 +60,7 @@ function partition(entries: readonly ReviewEntry[]): {
  */
 function ResultsView(props: Readonly<Props>): ReactElement {
   const { summary, settings } = props;
-  const { wrong, right } = useMemo(
-    () => partition(firstTries(props.session)),
-    [props.session],
-  );
+  const { wrong, right } = partition(firstTries(props.session));
   const titles = TITLES[summary.mode];
   return (
     <main className="mx-auto max-w-5xl px-5 pt-10 pb-24 md:px-8">

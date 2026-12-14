@@ -1,5 +1,5 @@
 // Exporting, importing and resetting the progress kept in this browser.
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import { api } from "./api.ts";
 import { describeError } from "./describeError.ts";
@@ -49,19 +49,16 @@ async function readJson(file: File): Promise<unknown> {
 function useBackup(options: Options): BackupActions {
   const { onReplaced, onError } = options;
   const [status, setStatus] = useState<string | null>(null);
-  const run = useCallback(
-    (action: () => Promise<string>, failure: string) => {
-      void (async (): Promise<void> => {
-        try {
-          setStatus(await action());
-        } catch (error) {
-          setStatus(null);
-          onError(`${failure}: ${describeError(error)}`);
-        }
-      })();
-    },
-    [onError],
-  );
+  const run = (action: () => Promise<string>, failure: string) => {
+    void (async (): Promise<void> => {
+      try {
+        setStatus(await action());
+      } catch (error) {
+        setStatus(null);
+        onError(`${failure}: ${describeError(error)}`);
+      }
+    })();
+  };
   return {
     status,
     handleExport: () => {

@@ -1,5 +1,5 @@
 // Starting a mock exam or practice session in the progress store.
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 
 import { api } from "./api.ts";
 import { describeError } from "./describeError.ts";
@@ -70,24 +70,21 @@ function useStarter(
 ): (request: StartRequest) => Promise<void> {
   const { summary, onStarted, onError } = options;
   const starting = useRef(false);
-  return useCallback(
-    async (request: StartRequest): Promise<void> => {
-      if (starting.current) {
-        return;
+  return async (request: StartRequest): Promise<void> => {
+    if (starting.current) {
+      return;
+    }
+    starting.current = true;
+    try {
+      const session = await startSession(summary, request);
+      if (session !== null) {
+        onStarted(session);
       }
-      starting.current = true;
-      try {
-        const session = await startSession(summary, request);
-        if (session !== null) {
-          onStarted(session);
-        }
-      } catch (error) {
-        onError(`Could not start a session: ${describeError(error)}`);
-      }
-      starting.current = false;
-    },
-    [onError, onStarted, summary],
-  );
+    } catch (error) {
+      onError(`Could not start a session: ${describeError(error)}`);
+    }
+    starting.current = false;
+  };
 }
 
 export { useStarter };

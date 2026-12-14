@@ -1,5 +1,5 @@
 // The progress summary (settings, sessions, statistics) and the error banner.
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { api } from "./api.ts";
 import { describeError } from "./describeError.ts";
@@ -23,6 +23,17 @@ function withSettings(
     : { ...summary, settings: mergeSettings(summary.settings, patch) };
 }
 
+async function loadSummary(
+  setSummary: (summary: Summary) => void,
+  setMessage: (message: string) => void,
+): Promise<void> {
+  try {
+    setSummary(await api.summary());
+  } catch (error) {
+    setMessage(`Could not open your saved progress: ${describeError(error)}`);
+  }
+}
+
 /**
  * Loads the summary once and keeps settings in sync with the store.
  * @returns Summary, error and actions.
@@ -30,20 +41,14 @@ function withSettings(
 function useSummary(): SummaryState {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const refresh = useCallback(async () => {
-    try {
-      setSummary(await api.summary());
-    } catch (error) {
-      setMessage(`Could not open your saved progress: ${describeError(error)}`);
-    }
-  }, []);
+  const refresh = async (): Promise<void> => {
+    await loadSummary(setSummary, setMessage);
+  };
   useEffect(() => {
     // Load once on mount; state updates happen after the request resolves.
-    void (async (): Promise<void> => {
-      await refresh();
-    })();
-  }, [refresh]);
-  const updateSettings = useCallback((patch: SettingsPatch) => {
+    void loadSummary(setSummary, setMessage);
+  }, []);
+  const updateSettings = (patch: SettingsPatch) => {
     // Show the change at once; the store's reply confirms it.
     setSummary((current) => withSettings(current, patch));
     void (async (): Promise<void> => {
@@ -54,7 +59,7 @@ function useSummary(): SummaryState {
         setMessage(`Could not save settings: ${describeError(error)}`);
       }
     })();
-  }, []);
+  };
   return {
     summary,
     error: message,

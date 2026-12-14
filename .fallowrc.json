@@ -25,5 +25,6 @@
     "maxCyclomatic": 5,
     "maxCognitive": 5,
     "maxCrap": 21
-  }
+  },
+  "ignoreDependencies": ["@types/babel__traverse"]
 }

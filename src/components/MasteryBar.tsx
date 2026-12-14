@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { ReactElement } from "react";
 
 import { MASTERY_LABEL } from "#lib/mastery.ts";
@@ -21,17 +20,11 @@ function MasteryBar(
   props: Readonly<{ counts: Readonly<Record<Mastery, number>> }>,
 ): ReactElement {
   const { counts } = props;
-  const present = useMemo(
-    () => ORDER.filter((key) => counts[key] > 0),
-    [counts],
-  );
+  const present = ORDER.filter((key) => counts[key] > 0);
   // Grid tracks proportional to the counts; the 2px gap separates segments.
-  const style = useMemo(
-    () => ({
-      gridTemplateColumns: present.map((key) => `${counts[key]}fr`).join(" "),
-    }),
-    [counts, present],
-  );
+  const style = {
+    gridTemplateColumns: present.map((key) => `${counts[key]}fr`).join(" "),
+  };
   return (
     <div className="mt-5">
       <div

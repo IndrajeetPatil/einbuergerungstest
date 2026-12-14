@@ -64,6 +64,11 @@ These are not caught by the gates, or the reason matters when they fire.
 - The build stays static and base-path aware: no absolute `/…` URLs (use
   `import.meta.env.BASE_URL`), hash routes only.
 
+- The React Compiler memoises every component and hook, so write no
+  `useCallback`, `useMemo`, or `memo`. The build fails on code it cannot
+  compile, such as `try` with `finally` inside a component or hook; move that
+  code into a plain async function.
+
 - Never change the meaning of a stored field: bump `progress.version` or
   `DB_VERSION` and keep reading older documents and backups.
 
