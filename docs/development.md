@@ -89,8 +89,8 @@ update.
 tests, Lighthouse, and security, which have their own targets. If Lighthouse
 fails, fix the page, never the threshold.
 
-The self-contained `Lighthouse` workflow runs on every pull request and manual
-dispatch. It builds for the deployed base path and audits only the main app
+The `lighthouse` workflow runs on every pull request and manual dispatch via the
+reusable `lighthouse.yaml` workflow. It builds for the deployed base path and audits only the main app
 page. `.lighthouserc.json` owns the routes, five-run median, and budgets.
 Native logs show actual values, limits, and samples in colour; HTML and JSON
 reports are retained as `lighthouse-reports` artefacts for 14 days, including
@@ -118,7 +118,7 @@ flowchart LR
 | --- | --- |
 | Commit messages and PR titles | Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, …) |
 | `main` | `protected-main` ruleset: required PR checks, resolved review threads, squash merges only, no deletion or force-push, and no up-to-date requirement |
-| Workflows | Pull requests, with manual dispatch for `Lighthouse`; `Pages` deploys `main` to GitHub Pages; actions pinned to full commit SHAs; least-privilege tokens; no persisted credentials |
+| Workflows | Pull requests, with manual dispatch for `lighthouse`; `Pages` deploys `main` to GitHub Pages; actions pinned to full commit SHAs; least-privilege tokens; no persisted credentials |
 | Merge settings | Squash only, auto-merge allowed, branches deleted after merge |
 
 ## Versions
