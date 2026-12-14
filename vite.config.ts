@@ -86,7 +86,7 @@ export default defineConfig({
       // against the deployed base path.
       lighthouse: {
         command:
-          "PAGES_BASE=/einbuergerungstest/ vp build --logLevel warn && vp dlx --silent @lhci/cli@0.16.1 collect && vp dlx --silent @lhci/cli@0.16.1 assert",
+          "PAGES_BASE=/einbuergerungstest/ vp build --logLevel warn && vp dlx --silent @lhci/cli@0.17.0 collect && vp dlx --silent @lhci/cli@0.17.0 assert",
         cache: false,
       },
       build: { command: "vp build --logLevel warn", cache: false },
