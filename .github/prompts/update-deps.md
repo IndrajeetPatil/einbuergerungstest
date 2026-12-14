@@ -19,7 +19,7 @@ then iterate until `make ci` passes.
 | Python | `requires-python` in `scripts/pyproject.toml` | Ruff `target-version` and ty `python-version` in the same file |
 | Python packages | `cd scripts && uv lock --upgrade`, then raise the floors in `pyproject.toml` | `scripts/uv.lock` |
 | prek hooks | `make hooks-update` (frozen SHAs), including `conventional-pre-commit` and `ruff-pre-commit` | — |
-| prek | Latest release | `PREK_VERSION` in `makefiles/hooks.mk`, `minimum_prek_version` in `prek.toml`; `conventional-commits.yml` and `prek.yml` delegate to `IndrajeetPatil/workflows` |
+| prek | Newest `latest-known` in `prek-action` | `PREK_VERSION` in `makefiles/hooks.mk`, `minimum_prek_version` in `prek.toml`; `conventional-commits.yml` and `prek.yml` delegate to `IndrajeetPatil/workflows` |
 | GitHub Actions | Latest stable release of every action and `IndrajeetPatil/workflows` release in `.github/workflows/` | Full commit SHA plus `# vX.Y.Z` comment |
 | Local tools | `uv`, poppler, typos, lychee, gitleaks | `make doctor` lists the toolchain versions |
 
@@ -34,7 +34,7 @@ project dependencies and lockfiles:
 - Update the CLI with `vp update -g agent-browser`; `vp list -g` shows its
   version.
 
-- Run the Skills CLI as `vp dlx skills@1.10.1` (`npx` fails where `devEngines`
+- Run the Skills CLI as `vp dlx skills@1.11.0` (`npx` fails where `devEngines`
   requires pnpm); review `npm view skills version` before bumping the pin here.
 
 - If `check` reports an upstream update, review any local edits, then run
