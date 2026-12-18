@@ -1,24 +1,25 @@
 # hextools
 
-This folder contains the R script used to generate the `einbuergerungstest`
-hex sticker logo.
+This folder contains the script that renders the `einbuergerungstest` hex
+sticker logo.
 
 ## Generating the logo
 
 The sticker artwork is `data.svg`, an original vector drawing of a bilingual
 question card in the app's palette: the three-stripe motif from the favicon
-and the correct answer ticked in the teal accent. To regenerate the logo:
+and the correct answer ticked in the teal accent. `sticker.py` is a
+self-contained [uv script](https://docs.astral.sh/uv/guides/scripts/): its
+dependencies are declared inline, and it downloads the Rubik and Aller fonts
+on first run. Regenerate the logo from the repository root with:
 
-1. **Install R dependencies**:
+```bash
+./hextools/sticker.py
+```
 
-   ```r
-   install.packages(c("hexSticker", "magick", "showtext"))
-   ```
+The logo is written to `docs/images/logo.png`.
 
-2. **Run the script** from the repository root:
+## Font credits
 
-   ```bash
-   Rscript hextools/script.R
-   ```
-
-   The generated logo is written to `docs/images/logo.png`.
+The package name is set in [Rubik](https://fonts.google.com/specimen/Rubik)
+and the URL in Aller, the font bundled with
+[hexSticker](https://github.com/GuangchuangYu/hexSticker).

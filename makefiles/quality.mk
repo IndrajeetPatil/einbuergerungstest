@@ -54,8 +54,9 @@ lint-python: ## Lint and format-check the data pipeline with Ruff (ALL rules, pr
 	cd scripts && $(UV) run --locked ruff format --check .
 
 .PHONY: typecheck-python
-typecheck-python: ## Type-check the data pipeline with ty (every rule)
+typecheck-python: ## Type-check the data pipeline with ty (every rule) and the hex sticker script
 	cd scripts && $(UV) run --locked ty check .
+	$(UV) check --preview-features check-command --script hextools/sticker.py
 
 .PHONY: typecoverage-python
 typecoverage-python: ## Enforce 100% type coverage with pyrefly

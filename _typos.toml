@@ -27,6 +27,8 @@ normalize = "normalize"
 analyze = "analyze"
 # GitHub Actions event type for pull-request pushes.
 synchronize = "synchronize"
+# matplotlib's conventional name for an Axes in hextools/sticker.py.
+ax = "ax"
 
 [default.extend-words]
 # CSS properties, values and Tailwind utilities (transition-colors,
