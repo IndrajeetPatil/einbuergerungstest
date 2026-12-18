@@ -50,7 +50,7 @@ with narrow exceptions explained next to their configuration.
 | Dead code and health | fallow: unused files, exports and dependencies, duplication, cyclomatic and cognitive ≤ 5, CRAP ≤ 21 | `fallow` |
 | CSS | Stylelint with every `@projectwallace/stylelint-plugin` rule as an error, each limit set to the measured value in `stylelint.config.ts` | `css-quality` |
 | Python lint | Ruff `ALL` with preview, mccabe ≤ 5, lazy imports required | `lint-python` |
-| Python types | ty with every rule; pyrefly 100% type coverage | `typecheck-python`, `typecoverage-python` |
+| Python types | ty with every rule; pyrefly 100% type coverage; `uv check` for the `hextools/sticker.py` uv script | `typecheck-python`, `typecoverage-python` |
 | Python tests | pytest strict mode, warnings as errors | `test-scripts` |
 | End to end | Playwright on desktop and mobile, axe WCAG 2.2 AA audit of every screen | `test-e2e` |
 | Lighthouse | Lighthouse CI on the Pages build at its base path, five mobile-throttled runs with the median asserted: performance ≥ 90; accessibility, best practices, SEO, and agentic browsing 100; LCP ≤ 4 s, CLS ≤ 0.1, and TBT ≤ 200 ms | `lighthouse` |
@@ -111,7 +111,7 @@ flowchart LR
 | Hook stage | Runs |
 | --- | --- |
 | pre-commit | Ruff, rumdl, typos, ls-lint, Oxfmt + Oxlint, file hygiene |
-| pre-push | TypeScript types; Ruff, ty and pyrefly; unit tests |
+| pre-push | TypeScript types; Ruff, ty, pyrefly, and `uv check`; unit tests |
 | commit-msg | Conventional Commits (strict) |
 
 | Rule | Detail |
