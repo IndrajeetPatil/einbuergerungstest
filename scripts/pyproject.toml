@@ -17,15 +17,7 @@ dev = [
   "ty>=1.4.0",
 ]
 
-[tool.uv]
-# Allow newly published dependencies immediately.
-exclude-newer = false
-package = false
-
 [tool.pytest]
-# pytest 9 strict mode: rejects unknown config keys and markers, makes
-# unexpectedly passing xfails fail, and forbids duplicate parametrisation ids.
-strict = true
 addopts = [
   # pytest-random-order shuffles tests on every run so order dependencies surface.
   "--random-order",
@@ -37,6 +29,9 @@ addopts = [
 # Warnings are failures: a deprecation is exactly the early signal to act on.
 filterwarnings = ["error"]
 pythonpath = ["."]
+# pytest 9 strict mode: rejects unknown config keys and markers, makes
+# unexpectedly passing xfails fail, and forbids duplicate parametrisation ids.
+strict = true
 testpaths = ["."]
 
 [tool.ruff]
@@ -59,22 +54,45 @@ ignore = [
   "DOC",
 ]
 
+[tool.ruff.lint.flake8-bandit]
+# `try`-`except`-`pass` and `continue` are flagged for specific exception
+# types too, not only `Exception`.
+check-typed-exception = true
+
 [tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
 require-lazy = "all"
+
+[tool.ruff.lint.flake8-type-checking]
+# Move imports used only in annotations behind `TYPE_CHECKING`, even when the
+# module is imported at runtime elsewhere.
+strict = true
 
 [tool.ruff.lint.mccabe]
 max-complexity = 5
 
+# Caps sit at the current maxima so functions cannot grow past them.
 [tool.ruff.lint.pylint]
-max-branches = 6
+# Magic values of every type need a named constant, strings included.
+allow-magic-value-types = []
+max-args = 3
+max-bool-expr = 3
+max-branches = 3
+max-locals = 8
+max-nested-blocks = 2
+max-positional-args = 3
+max-public-methods = 1
 max-returns = 3
-max-statements = 20
+max-statements = 13
 
 [tool.ruff.lint.per-file-ignores]
 # Command-line reporting: stdout and stderr are the build's interface.
 "build_data.py" = ["print"]
 # Downloads only the pinned https:// URLs in SOURCES; _download refuses others.
-"sources.py" = ["print", "suspicious-url-open-usage"]
+"sources.py" = [
+  "print",
+  "suspicious-url-open-usage",
+]
 # poppler's pdftotext and pdftoppm run with fixed arguments, absolute tool paths
 # (shutil.which) and local paths; no shell and no untrusted input.
 "{build_data,pdf_layout,pictures}.py" = [
@@ -87,10 +105,16 @@ max-statements = 20
   "suspicious-xml-etree-import",
 ]
 # Tests call assert, compare fixture values and exercise private helpers.
-"test_*.py" = ["assert", "magic-value-comparison", "private-member-access"]
+"test_*.py" = [
+  "assert",
+  "magic-value-comparison",
+  "private-member-access",
+]
 
 [tool.ruff.format]
 preview = true
+# A trailing comma keeps a collection expanded one item per line.
+skip-magic-trailing-comma = false
 docstring-code-format = true
 
 [tool.ty.environment]
@@ -104,3 +128,8 @@ all = "error"
 respect-type-ignore-comments = false
 strict-equality-semantics = true
 strict-generic-narrowing = true
+
+[tool.uv]
+# Allow newly published dependencies immediately.
+exclude-newer = false
+package = false

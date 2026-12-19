@@ -3,19 +3,6 @@
 [default]
 locale = "en-gb"
 
-[files]
-extend-exclude = [
-  # Official German catalogue text and its generated pictures.
-  "src/data/catalogue.json",
-  "public/img/",
-  "pnpm-lock.yaml",
-  "scripts/uv.lock",
-  # Generated coverage report.
-  "coverage/",
-  # Vendored upstream skill, kept verbatim.
-  ".agents/skills/agent-browser/",
-]
-
 [default.extend-identifiers]
 # GitHub GraphQL API names.
 minimizeComment = "minimizeComment"
@@ -55,3 +42,16 @@ Januar = "Januar"
 Juni = "Juni"
 alle = "alle"
 Adresse = "Adresse"
+
+[files]
+extend-exclude = [
+  # Official German catalogue text and its generated pictures.
+  "src/data/catalogue.json",
+  "public/img/",
+  "pnpm-lock.yaml",
+  "scripts/uv.lock",
+  # Generated coverage report.
+  "coverage/",
+  # Vendored upstream skill, kept verbatim.
+  ".agents/skills/agent-browser/",
+]

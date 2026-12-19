@@ -50,6 +50,8 @@ lazy from text_match import clean, keep_order, norm, same_answer
 OUT_JSON: Final = ROOT / "src" / "data" / "catalogue.json"
 OUT_IMG: Final = ROOT / "public" / "img"
 EXPECTED_QUESTIONS: Final = 460
+# Section id of the general questions; every other section is a state.
+GENERAL_SECTION: Final = "g"
 BOILERPLATE: Final = "Die richtige Antwort ist"
 CATALOGUE_TITLE: Final = (
     "Gesamtfragenkatalog zum Test „Leben in Deutschland“ und zum „Einbürgerungstest“"
@@ -193,7 +195,7 @@ def record(entry: KeyEntry, inputs: Inputs) -> tuple[Record, list[str]]:
     return {
         "id": entry.qid,
         "num": official.num,
-        "state": None if entry.section == "g" else entry.section,
+        "state": None if entry.section == GENERAL_SECTION else entry.section,
         "de": {"q": official.question, "o": list(official.options)},
         "en": {"q": clean(english.question), "o": [clean(o) for o in english.options]},
         "answer": entry.answer,

@@ -4,7 +4,8 @@ name: frontend-qa
 # requests only; direct pushes to `main` are validated locally with `make ci`.
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:

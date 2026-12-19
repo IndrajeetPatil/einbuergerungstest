@@ -1,9 +1,12 @@
 ##@ Quality
 
 RUMDL_VERSION := 0.4.2
+# Keep in step with the tombi and ryl hooks in prek.toml.
+TOMBI_VERSION := 1.12.1
+RYL_VERSION := 0.30.1
 
 .PHONY: qa
-qa: qa-js qa-python lint-markdown spell-check ## Run every static quality gate (no network)
+qa: qa-js qa-python lint-markdown lint-toml lint-yaml spell-check ## Run every static quality gate (no network)
 
 .PHONY: qa-js
 qa-js: file-naming lint typecheck test-unit fallow css-quality ## JavaScript and TypeScript gates
@@ -29,13 +32,15 @@ css-quality: node_modules ## Lint the CSS against the measured Project Wallace l
 	$(VP) run css-quality
 
 .PHONY: format
-format: node_modules ## Write formatting fixes (Oxfmt, Ruff)
+format: node_modules ## Write formatting fixes (Oxfmt, Tombi, Ruff)
 	$(VP) fmt
+	$(UV) tool run tombi@$(TOMBI_VERSION) format
 	cd scripts && $(UV) run --locked ruff format .
 
 .PHONY: fix
 fix: node_modules ## Write formatting and safe lint fixes
 	$(VP) check --fix
+	$(UV) tool run tombi@$(TOMBI_VERSION) format
 	cd scripts && $(UV) run --locked ruff check --fix .
 	cd scripts && $(UV) run --locked ruff format .
 
@@ -65,6 +70,15 @@ typecoverage-python: ## Enforce 100% type coverage with pyrefly
 .PHONY: lint-markdown
 lint-markdown: ## Lint Markdown with rumdl
 	$(UV) tool run rumdl@$(RUMDL_VERSION) check .
+
+.PHONY: lint-toml
+lint-toml: ## Format-check and lint TOML with Tombi
+	$(UV) tool run tombi@$(TOMBI_VERSION) format --check
+	$(UV) tool run tombi@$(TOMBI_VERSION) lint --error-on-warnings
+
+.PHONY: lint-yaml
+lint-yaml: ## Lint YAML, including Markdown front matter, with ryl (no flow style)
+	$(UV) tool run ryl@$(RYL_VERSION) check --markdown .
 
 .PHONY: spell-check
 spell-check: ## Check spelling (British English) with typos

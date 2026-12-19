@@ -107,6 +107,10 @@ These are not caught by the gates, or the reason matters when they fire.
 - Never put information in a native `title` attribute; its tooltip is
   hover-only.
 
+- Lists sit one entry per line. Tombi (`tombi.toml`) formats TOML and keeps
+  an array expanded when its last item has a trailing comma; ryl (`.ryl.toml`)
+  forbids YAML flow sequences and mappings such as `[main]`.
+
 - Pure logic lives in `src/lib/` with unit tests. Each module ends with a
   single `export { … }` block, and relative imports carry the `.ts`
   extension.

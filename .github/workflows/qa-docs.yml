@@ -3,7 +3,8 @@ name: Docs
 # Spelling and link rot, on pull requests only.
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read

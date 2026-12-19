@@ -46,6 +46,7 @@ playwright-report/
 test-results/
 .ruff_cache/
 .rumdl_cache/
+.ryl_cache/
 .pytest_cache/
 scripts/.venv/
 scripts/.ruff_cache/

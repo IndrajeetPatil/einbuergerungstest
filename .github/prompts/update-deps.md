@@ -24,7 +24,8 @@ then iterate until `make ci` passes.
 | Local tools | `uv`, poppler, typos, lychee, gitleaks | `make doctor` lists the toolchain versions |
 
 Also check the pinned `rumdl`, `zizmor`, `actionlint`, and `gitleaks` versions
-in `makefiles/`, and `@lhci/cli` in the `lighthouse` task in `vite.config.ts`.
+in `makefiles/`, keep `TOMBI_VERSION` and `RYL_VERSION` in step with their
+hooks in `prek.toml`, and check `@lhci/cli` in the `lighthouse` task in `vite.config.ts`.
 
 ## Agent browser CLI and skill
 
