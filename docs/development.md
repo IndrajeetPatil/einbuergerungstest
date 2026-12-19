@@ -49,7 +49,7 @@ with narrow exceptions explained next to their configuration.
 | Unit tests | Vitest, shuffled order, coverage floors that only rise | `test-unit` |
 | Dead code and health | fallow: unused files, exports and dependencies, duplication, cyclomatic and cognitive ≤ 5, CRAP ≤ 21 | `fallow` |
 | CSS | Stylelint with every `@projectwallace/stylelint-plugin` rule as an error, each limit set to the measured value in `stylelint.config.ts` | `css-quality` |
-| Python lint | Ruff `ALL` with preview, mccabe ≤ 5, lazy imports required | `lint-python` |
+| Python lint | Ruff `ALL` with preview, mccabe ≤ 5, lazy absolute imports required, no magic values of any type, Pylint size limits at the measured maxima | `lint-python` |
 | Python types | ty with every rule; pyrefly 100% type coverage; `uv check` for the `hextools/sticker.py` uv script | `typecheck-python`, `typecoverage-python` |
 | Python tests | pytest strict mode, warnings as errors | `test-scripts` |
 | End to end | Playwright on desktop and mobile, axe WCAG 2.2 AA audit of every screen | `test-e2e` |

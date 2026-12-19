@@ -54,16 +54,36 @@ ignore = [
   "DOC",
 ]
 
+[tool.ruff.lint.flake8-bandit]
+# `try`-`except`-`pass` and `continue` are flagged for specific exception
+# types too, not only `Exception`.
+check-typed-exception = true
+
 [tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
 require-lazy = "all"
+
+[tool.ruff.lint.flake8-type-checking]
+# Move imports used only in annotations behind `TYPE_CHECKING`, even when the
+# module is imported at runtime elsewhere.
+strict = true
 
 [tool.ruff.lint.mccabe]
 max-complexity = 5
 
+# Caps sit at the current maxima so functions cannot grow past them.
 [tool.ruff.lint.pylint]
-max-branches = 6
+# Magic values of every type need a named constant, strings included.
+allow-magic-value-types = []
+max-args = 3
+max-bool-expr = 3
+max-branches = 3
+max-locals = 8
+max-nested-blocks = 2
+max-positional-args = 3
+max-public-methods = 1
 max-returns = 3
-max-statements = 20
+max-statements = 13
 
 [tool.ruff.lint.per-file-ignores]
 # Command-line reporting: stdout and stderr are the build's interface.
@@ -93,6 +113,8 @@ max-statements = 20
 
 [tool.ruff.format]
 preview = true
+# A trailing comma keeps a collection expanded one item per line.
+skip-magic-trailing-comma = false
 docstring-code-format = true
 
 [tool.ty.environment]
