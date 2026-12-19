@@ -3,7 +3,8 @@ name: Security
 # Secrets, workflow and dependency checks, on pull requests only.
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read

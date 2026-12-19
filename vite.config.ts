@@ -139,8 +139,10 @@ export default defineConfig({
     sortImports: {},
     ignorePatterns: [
       ...GENERATED,
-      // Markdown belongs to rumdl; the catalogue is generated.
+      // Markdown belongs to rumdl and TOML to Tombi; the catalogue is
+      // generated.
       "**/*.md",
+      "**/*.toml",
       "src/data/catalogue.json",
       "pnpm-lock.yaml",
       "skills-lock.json",

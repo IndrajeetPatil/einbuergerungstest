@@ -46,6 +46,7 @@ ignore:
   - .cache
   - .ruff_cache
   - .rumdl_cache
+  - .ryl_cache
   - .pytest_cache
   - .fallow
   - .lighthouseci

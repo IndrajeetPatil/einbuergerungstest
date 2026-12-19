@@ -3,7 +3,8 @@ name: Scripts QA
 # Python lint, type checks, and pytest suite of scripts/, on pull requests only.
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
