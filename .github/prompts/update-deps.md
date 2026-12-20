@@ -54,7 +54,9 @@ project dependencies and lockfiles:
   `IndrajeetPatil/workflows`) by floating tags (`@main`, `@v*`); check the
   latest release in `IndrajeetPatil/workflows`
   (`gh release view --repo IndrajeetPatil/workflows`), pin the full commit SHA
-  of the release tag, and update both the SHA and comment.
+  of the release tag, and update both the SHA and comment. Run
+  `make actions-lock` after any `uses:` change so
+  `.github/workflows/actions.lock` stays in sync.
 
 - Do not mirror Node or pnpm versions into workflows; `setup-vp` reads
   `.node-version` and `package.json`.
