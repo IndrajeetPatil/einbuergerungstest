@@ -9,6 +9,7 @@
 | poppler (`pdftotext`, `pdftoppm`) | Only for `make data` |
 | [prek](https://github.com/j178/prek) | Git hooks (run through `uv tool run`) |
 | typos, lychee, gitleaks | Spelling, links and secret scanning |
+| [GitHub CLI](https://cli.github.com/) (`gh`, authenticated) | Installing and verifying `.github/workflows/actions.lock` via `gh actions-lock` |
 | Docker | Pinned actionlint, gitleaks and Playwright images |
 
 Run `make install` once, then `make hooks-install`.
@@ -22,7 +23,7 @@ Run `make` for the full list with descriptions.
 | App | `start`, `serve`, `open`, `dev`, `build`, `build-pages`, `social-card` |
 | Quality | `qa`, `qa-js`, `qa-python`, `lint`, `lint-python`, `typecheck`, `typecheck-python`, `typecoverage-python`, `fallow`, `css-quality`, `file-naming`, `lint-markdown`, `lint-toml`, `lint-yaml`, `spell-check`, `link-check`, `format`, `fix`, `ci` |
 | Tests | `test`, `test-unit`, `test-watch`, `test-scripts`, `test-e2e`, `lighthouse` |
-| Security | `security`, `secret-scan`, `secret-scan-ci`, `workflow-lint`, `workflow-audit`, `audit-js`, `audit-python` |
+| Security | `security`, `secret-scan`, `secret-scan-ci`, `workflow-lint`, `workflow-audit`, `actions-lock`, `actions-lock-verify`, `audit-js`, `audit-python` |
 | Hooks | `hooks-install`, `hooks`, `hooks-push`, `hooks-update` |
 | Data | `data`, `data-refresh` |
 | Maintenance | `install`, `outdated`, `update`, `doctor`, `clean`, `distclean` |
@@ -60,7 +61,7 @@ with narrow exceptions explained next to their configuration.
 | Spelling | typos, British English | `spell-check` |
 | Links | lychee | `link-check` |
 | Secrets | gitleaks over the whole history | `secret-scan` |
-| Workflows | actionlint (syntax and shell), zizmor (security) | `workflow-lint`, `workflow-audit` |
+| Workflows | actionlint (syntax and shell), zizmor (security), `gh actions-lock` (action lockfile) | `workflow-lint`, `workflow-audit`, `actions-lock-verify` |
 | Dependencies | pnpm audit, uv audit | `audit-js`, `audit-python` |
 
 ### CSS quality limits
@@ -113,7 +114,7 @@ flowchart LR
 | Hook stage | Runs |
 | --- | --- |
 | pre-commit | Ruff, rumdl, Tombi, ryl, typos, ls-lint, Oxfmt + Oxlint, file hygiene |
-| pre-push | TypeScript types; Ruff, ty, pyrefly, and `uv check`; unit tests |
+| pre-push | TypeScript types; Ruff, ty, pyrefly, and `uv check`; `actions.lock` verification (when `.github/workflows/` changes; runs `gh actions-lock` via `scripts/actions-lock.sh`, regenerating via `make actions-lock`); unit tests |
 | commit-msg | Conventional Commits (strict) |
 
 | Rule | Detail |
@@ -136,7 +137,7 @@ Each version has one source of truth.
 | prek | `PREK_VERSION` in `makefiles/hooks.mk`, `minimum_prek_version` in `prek.toml`, `prek-action`'s `latest-known` version in CI |
 | rumdl, Tombi, ryl, zizmor, actionlint, gitleaks | `makefiles/quality.mk`, `makefiles/security.mk`; Tombi and ryl also in `prek.toml` |
 | Lighthouse CI (`@lhci/cli`) | `lighthouse` task in `vite.config.ts` |
-| GitHub Actions | Commit SHA plus `# vX.Y.Z` comment in each workflow |
+| GitHub Actions | Commit SHA plus `# vX.Y.Z` comment in each workflow, locked in `.github/workflows/actions.lock` (`gh-actions-lock` pinned in `scripts/actions-lock.sh`) |
 
 The [`update-deps` prompt](../.github/prompts/update-deps.md) walks through
 upgrading all of them.
