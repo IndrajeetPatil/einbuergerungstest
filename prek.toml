@@ -172,6 +172,13 @@ args = ["--fix"]
 id = "ruff-format"
 
 [[repos]]
+repo = "https://github.com/shellcheck-py/shellcheck-py"
+rev = "a6564f5d57444e123433a5c9af733e3975c77229" # frozen: v0.11.0.1-1
+
+[[repos.hooks]]
+id = "shellcheck"
+
+[[repos]]
 repo = "local"
 
 # Managed environments install only these tools, not the app's dependencies.
