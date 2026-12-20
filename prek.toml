@@ -55,8 +55,8 @@ stages = [
   "pre-push",
 ]
 args = [
-  '--deny=Co-authored-by=(?i)^(?:(?:github|openai|anthropic|google)\s+)?(?:claude|codex|copilot|gemini|cursor|aider|devin|windsurf|antigravity)\b',
-  '--deny=Co-authored-by=(?i)(?:@(?:anthropic|openai)\.com|\+copilot@users\.noreply\.github\.com)',
+  '--deny=Co-authored-by=(?i)^(?:claude(?:\s+(?:code|opus|sonnet|haiku)\b[^<]*)?|devin(?:-ai-integration\[bot\])?|(?:openai\s+)?codex|(?:github\s+)?copilot|(?:google\s+)?gemini(?:\s+code\s+assist)?|cursor|aider|windsurf|antigravity)\s*(?:<|$)',
+  '--deny=Co-authored-by=(?i)(?:noreply@anthropic\.com|(?:codex|noreply)@openai\.com|\+copilot@users\.noreply\.github\.com|@(?:cursor\.com|aider\.chat|cognition\.ai|devin\.ai))',
   "--deny=Claude-Session",
   "--deny=AI-generated-by",
   "--deny=Generated-by",
