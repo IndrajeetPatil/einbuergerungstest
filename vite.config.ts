@@ -8,37 +8,12 @@ import { defineConfig } from "vite-plus";
 // task runner. The lint policy mirrors the indrapatil.com website: every Oxlint
 // category is an error, with narrow, explained exceptions only.
 
+// Keep the `fmt` and `lint` blocks as plain literals, without variables, spreads,
+// or function calls: `vp check`, `vp fmt`, and `vp lint` then read them without
+// running this file. Both tools already skip everything in .gitignore (build
+// output, coverage, and reports), so neither block repeats those paths.
+
 const isCI = Boolean(process.env["CI"]);
-
-// Generated output and personal data never get formatted or linted.
-const GENERATED = [
-  "coverage/**",
-  "dist/**",
-  "data/**",
-  ".cache/**",
-  ".fallow/**",
-  ".lighthouseci/**",
-  "playwright-report/**",
-  "test-results/**",
-];
-
-const LINT_PLUGINS = [
-  "eslint",
-  "typescript",
-  "unicorn",
-  "oxc",
-  "import",
-  "jsdoc",
-  "promise",
-  "node",
-  "vitest",
-  "react",
-  "react-perf",
-  "jsx-a11y",
-] as const;
-
-const TEST_FILES = ["**/*.test.ts"];
-const NODE_FILES = ["scripts/**", "tests/e2e/**", "*.config.ts"];
 
 export default defineConfig({
   // GitHub Pages serves the site from /<repository>/; local runs use the root.
@@ -68,29 +43,20 @@ export default defineConfig({
   // Make targets and CI call these tasks. Caching stays off: checks must always
   // run against the current tree.
   run: {
+    cache: false,
     tasks: {
-      check: {
-        command: "vp check --deny-warnings --continue-on-error",
-        cache: false,
-      },
-      "test:unit": { command: "vp test --run --coverage", cache: false },
+      check: "vp check --deny-warnings --continue-on-error",
+      "test:unit": "vp test --run --coverage",
       fallow: {
         command: "fallow --fail-on-issues --coverage coverage",
         dependsOn: ["test:unit"],
-        cache: false,
       },
-      "test:e2e": {
-        command: "playwright test",
-        cache: false,
-      },
+      "test:e2e": "playwright test",
       // `make lighthouse` builds for GitHub Pages first, so the audit runs
       // against the deployed base path.
-      lighthouse: {
-        command:
-          "PAGES_BASE=/einbuergerungstest/ vp build --logLevel warn && vp dlx --silent @lhci/cli@0.17.0 collect && vp dlx --silent @lhci/cli@0.17.0 assert",
-        cache: false,
-      },
-      build: { command: "vp build --logLevel warn", cache: false },
+      lighthouse:
+        "PAGES_BASE=/einbuergerungstest/ vp build --logLevel warn && vp dlx --silent @lhci/cli@0.17.0 collect && vp dlx --silent @lhci/cli@0.17.0 assert",
+      build: "vp build --logLevel warn",
     },
   },
   test: {
@@ -138,7 +104,6 @@ export default defineConfig({
     singleAttributePerLine: true,
     sortImports: {},
     ignorePatterns: [
-      ...GENERATED,
       // Markdown belongs to rumdl and TOML to Tombi; the catalogue is
       // generated.
       "**/*.md",
@@ -149,7 +114,20 @@ export default defineConfig({
     ],
   },
   lint: {
-    plugins: [...LINT_PLUGINS],
+    plugins: [
+      "eslint",
+      "typescript",
+      "unicorn",
+      "oxc",
+      "import",
+      "jsdoc",
+      "promise",
+      "node",
+      "vitest",
+      "react",
+      "react-perf",
+      "jsx-a11y",
+    ],
     categories: {
       correctness: "error",
       suspicious: "error",
@@ -165,7 +143,6 @@ export default defineConfig({
       node: true,
       builtin: true,
     },
-    ignorePatterns: GENERATED,
     options: {
       typeAware: true,
       typeCheck: true,
@@ -302,7 +279,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: TEST_FILES,
+        files: ["**/*.test.ts"],
         rules: {
           "vitest/consistent-test-it": ["error", { fn: "test" }],
           "vitest/require-hook": "error",
@@ -344,7 +321,7 @@ export default defineConfig({
       {
         // Node-run code reads the environment, prints results, and uses
         // node:fs, whose APIs are synchronous by design.
-        files: NODE_FILES,
+        files: ["scripts/**", "tests/e2e/**", "*.config.ts"],
         rules: {
           "node/no-top-level-await": "off",
           "node/no-process-env": "off",
