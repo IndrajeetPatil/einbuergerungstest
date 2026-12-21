@@ -1,6 +1,6 @@
 ##@ Quality
 
-RUMDL_VERSION := 0.4.2
+RUMDL_VERSION := 0.4.3
 # Keep in step with the tombi and ryl hooks in prek.toml.
 TOMBI_VERSION := 1.12.1
 RYL_VERSION := 0.30.1

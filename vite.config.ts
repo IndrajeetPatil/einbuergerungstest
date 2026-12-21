@@ -55,7 +55,7 @@ export default defineConfig({
       // `make lighthouse` builds for GitHub Pages first, so the audit runs
       // against the deployed base path.
       lighthouse:
-        "PAGES_BASE=/einbuergerungstest/ vp build --logLevel warn && vp dlx --silent @lhci/cli@0.17.0 collect && vp dlx --silent @lhci/cli@0.17.0 assert",
+        "PAGES_BASE=/einbuergerungstest/ vp build --logLevel warn && vp dlx --silent @lhci/cli@0.18.0 collect && vp dlx --silent @lhci/cli@0.18.0 assert",
       build: "vp build --logLevel warn",
     },
   },
