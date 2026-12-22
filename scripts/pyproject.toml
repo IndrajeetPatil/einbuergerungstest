@@ -133,3 +133,12 @@ strict-generic-narrowing = true
 # Allow newly published dependencies immediately.
 exclude-newer = false
 package = false
+
+[tool.uv.audit]
+ignore = [
+  # Pillow <= 13.0.0: ImageMath integer division and modulo can trigger a
+  # hardware exception. No fixed release exists yet, and the scripts use only
+  # Image and ImageChops, never ImageMath. Remove this entry once Pillow ships
+  # a fix.
+  "GHSA-rr9w-vmjp-9cg9",
+]
