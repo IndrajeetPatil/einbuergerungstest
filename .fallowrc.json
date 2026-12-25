@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "failOnParseError": true,
+  "ignoreDependencies": ["@types/babel__traverse"],
   "rules": {
     "unused-file": "error",
     "unused-export": "error",
@@ -25,34 +26,35 @@
     "unlisted-binary": "error",
     "duplicate-export": "error",
     "duplicate-export-alias": "error",
-    "circular-dependency": "error",
-    "re-export-cycle": "error",
-    "package-cycle": "error",
     "type-only-dependency": "error",
     "test-only-dependency": "error",
     "dev-dependency-in-production": "error",
-    "code-duplication": "error",
-    "high-cyclomatic-complexity": "error",
-    "high-cognitive-complexity": "error",
-    "high-crap-score": "error",
-    "long-file": "error",
+    "circular-dependency": "error",
+    "re-export-cycle": "error",
+    "package-cycle": "error",
     "stale-suppression": "error",
+    "code-duplication": "error",
     "invalid-suppression-marker": "error",
     "invalid-threshold-override": "error",
     "missing-suppression-reason": "error",
     "unused-catalog-entry": "error",
     "empty-catalog-group": "error",
-    "dynamic-segment-name-conflict": "error",
+    "unresolved-catalog-reference": "error",
     "unused-dependency-override": "error",
     "misconfigured-dependency-override": "error",
     "misplaced-directive": "error",
-    "route-collision": "error",
-    "unresolved-catalog-reference": "error"
+    "high-cyclomatic-complexity": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "long-file": "error",
+    "hardcoded-secret": "error",
+    "secret-to-network": "error"
   },
   "duplication": {
     "mode": "exact",
     "minTokens": 50,
     "minLines": 4,
+    "threshold": 0,
     "tests": {
       "ignore": false
     },
@@ -64,7 +66,8 @@
     "maxCrap": 21,
     "maxUnitSize": 60,
     "maxFileLines": 500,
-    "coverage": "coverage"
-  },
-  "ignoreDependencies": ["@types/babel__traverse"]
+    "coverage": "coverage",
+    "failOnStaleThresholdOverride": "stale",
+    "inlineThresholdOverrides": false
+  }
 }
