@@ -48,7 +48,7 @@ with narrow exceptions explained next to their configuration.
 | Types | TypeScript 7 with the strictest options (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, …) | `typecheck` |
 | Boundaries | Zod schemas validate the catalogue, store inputs, IndexedDB documents, backup files and `localStorage` | — |
 | Unit tests | Vitest, shuffled order, coverage floors that only rise | `test-unit` |
-| Dead code and health | fallow: unused files, exports and dependencies, duplication, cyclomatic and cognitive ≤ 5, CRAP ≤ 21 | `fallow` |
+| Dead code and health | fallow: unused files, exports, and dependencies, duplication, cyclomatic and cognitive ≤ 5, CRAP ≤ 21, unit ≤ 60 lines, file ≤ 500 lines, security check, and health score ≥ 90 | `fallow` |
 | CSS | Stylelint with every `@projectwallace/stylelint-plugin` rule as an error, each limit set to the measured value in `stylelint.config.ts` | `css-quality` |
 | Python lint | Ruff `ALL` with preview, mccabe ≤ 5, lazy absolute imports required, no magic values of any type, Pylint size limits at the measured maxima | `lint-python` |
 | Python types | ty with every rule; pyrefly 100% type coverage; `uv check` for the `hextools/sticker.py` uv script | `typecheck-python`, `typecoverage-python` |
