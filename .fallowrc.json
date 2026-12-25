@@ -1,30 +1,39 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "rules": {
-    "unused-files": "error",
-    "unused-exports": "error",
-    "unused-types": "error",
-    "unused-dependencies": "error",
-    "unused-dev-dependencies": "error",
-    "unused-optional-dependencies": "error",
-    "unused-enum-members": "error",
-    "unused-class-members": "error",
-    "unresolved-imports": "error",
-    "unlisted-dependencies": "error",
-    "duplicate-exports": "error",
-    "circular-dependencies": "error",
-    "type-only-dependencies": "error",
-    "test-only-dependencies": "error"
+    "unused-file": "error",
+    "unused-export": "error",
+    "unused-type": "error",
+    "unused-dependency": "error",
+    "unused-dev-dependency": "error",
+    "unused-optional-dependency": "error",
+    "unused-enum-member": "error",
+    "unused-class-member": "error",
+    "unresolved-import": "error",
+    "unlisted-dependency": "error",
+    "duplicate-export": "error",
+    "circular-dependency": "error",
+    "type-only-dependency": "error",
+    "test-only-dependency": "error",
+    "code-duplication": "error",
+    "high-cyclomatic-complexity": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "dynamic-segment-name-conflict": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "unresolved-catalog-reference": "error"
   },
-  "duplicates": {
-    "mode": "strict",
+  "duplication": {
+    "mode": "exact",
     "minTokens": 50,
     "minLines": 4
   },
   "health": {
     "maxCyclomatic": 5,
     "maxCognitive": 5,
-    "maxCrap": 21
+    "maxCrap": 21,
+    "coverage": "coverage"
   },
   "ignoreDependencies": ["@types/babel__traverse"]
 }

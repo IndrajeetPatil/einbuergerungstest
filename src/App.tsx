@@ -23,7 +23,9 @@ function App(): ReactElement {
       <Masthead
         view={view.name}
         inSession={view.name === "session" && trainer.active !== null}
-        examDate={trainer.summary?.settings.examDate ?? null}
+        examDate={
+          trainer.summary === null ? null : trainer.summary.settings.examDate
+        }
         onPause={() => {
           trainer.setView({ name: "dashboard" });
         }}
