@@ -11,7 +11,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346'
         - 'actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf'
-        - 'voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28'
+        - 'voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3'
     '.github/workflows/prek-web-app.yml': []
     '.github/workflows/qa-docs.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -65,5 +65,10 @@ dependencies:
     'voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28':
         ref: 'v1.23.1'
         commit: 'sha1-18364cd6654b7cbd8e66ce9e864c858e19681f28'
+        owner_id: 149750581
+        repo_id: 1133264797
+    'voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3':
+        ref: 'v1.23.2'
+        commit: 'sha1-f73b5bad028718b08aaee25279c97aecd73644b3'
         owner_id: 149750581
         repo_id: 1133264797
