@@ -2,7 +2,7 @@
 
 RUMDL_VERSION := 0.4.4
 # Keep in step with the tombi and ryl hooks in prek.toml.
-TOMBI_VERSION := 1.12.6
+TOMBI_VERSION := 1.12.9
 RYL_VERSION := 0.31.0
 
 .PHONY: qa
