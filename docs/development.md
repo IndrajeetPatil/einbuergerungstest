@@ -86,7 +86,8 @@ update.
 
 - Two exceptions are narrow and commented in place: `@theme` tokens are not
   reported as unused, because Tailwind turns them into utilities that the TSX
-  uses, and the `.dark` token set may redeclare the light tokens.
+  uses, and `.dark` may redeclare the select chevron, an image that
+  `light-dark()` cannot hold.
 
 `make ci` runs everything the pull-request workflows run except end-to-end
 tests, Lighthouse, and security, which have their own targets. If Lighthouse
