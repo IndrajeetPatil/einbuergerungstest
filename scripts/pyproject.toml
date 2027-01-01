@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Builds the question catalogue and pictures from the official BAMF catalogue"
 requires-python = ">=3.15"
 license = "MIT"
-dependencies = ["pillow>=13.0.0"]
+dependencies = [
+  "pillow>=13.0.0",
+  "pydantic>=2.14.4",
+]
 
 [dependency-groups]
 # Tools live here, pinned by uv.lock, so their rulesets cannot change between runs.
@@ -24,7 +27,7 @@ addopts = [
   "--cov=.",
   "--cov-branch",
   "--cov-report=term-missing",
-  "--cov-fail-under=73",
+  "--cov-fail-under=74",
 ]
 # Warnings are failures: a deprecation is exactly the early signal to act on.
 filterwarnings = ["error"]

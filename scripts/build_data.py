@@ -24,6 +24,8 @@ lazy from dataclasses import dataclass
 lazy from pathlib import Path
 lazy from typing import Final
 
+lazy from pydantic import ValidationError
+
 lazy from pdf_layout import Page, picture_region, read_layout, tool
 lazy from pdf_text import OfficialQuestion, parse_catalogue
 lazy from photos import REPLACEMENTS, WITHOUT_PICTURE, cache_name, unreplaced
@@ -42,7 +44,7 @@ lazy from sources import (
     answer_key,
     explanations,
     fetch,
-    read_json,
+    read_source,
     translations,
 )
 lazy from text_match import clean, keep_order, norm, same_answer
@@ -108,9 +110,9 @@ def load_inputs(pdf: Path) -> Inputs:
     return Inputs(
         pdf=pdf,
         official=parse_catalogue(text, {name: code for code, name, _ in STATES}),
-        key=answer_key(read_json("lezeroq-questions.json")),
-        english=translations(read_json("lezeroq-en.json")),
-        notes=explanations(read_json("abdullahbutt-quiz-data.json")),
+        key=answer_key(read_source("lezeroq-questions.json")),
+        english=translations(read_source("lezeroq-en.json")),
+        notes=explanations(read_source("abdullahbutt-quiz-data.json")),
         pages=read_layout(pdf),
     )
 
@@ -247,7 +249,7 @@ def main() -> int:
     try:
         fetch(refresh=bool(args.refresh))
         questions = build(load_inputs(CACHE / "katalog.pdf"))
-    except SourceError as error:
+    except (SourceError, ValidationError) as error:
         print(error, file=sys.stderr)
         return 1
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
