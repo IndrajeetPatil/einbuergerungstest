@@ -109,10 +109,11 @@ design of [indrapatil.com](https://www.indrapatil.com/) (the base).
 Everything the base says applies here unless this file records a choice or an
 addition below.
 
-The tokens above mirror `src/index.css` (`@theme` for light mode, `.dark` for
-the `-dark` counterparts), which is normative; when either changes, update the
-other in the same commit. Both sets are the base values unchanged. When the
-base changes, bring this app in line and move the reconciled reference forward.
+The tokens above mirror `src/index.css`, which is normative: each colour in
+`@theme` is a `light-dark()` pair of a token and its `-dark` counterpart. When
+either changes, update the other in the same commit. Both sets are the base
+values unchanged. When the base changes, bring this app in line and move the
+reconciled reference forward.
 
 ## Overview
 
@@ -129,7 +130,7 @@ portrait, career route, or ambient motion.
 | Accent | Teal-green, the base default | Nothing about the subject calls for another accent. |
 | Paper and ink | The base values, unchanged, in both modes | — |
 | Chip hues | Accent, rust, and slate chips for states; ochre only for the review-flag icon | Moss and plum are defined but unused. |
-| Dark mode | Supported: the base's warm ink-and-ember `.dark` set, class-based, following the system setting until the reader picks one | Study sessions often run late in the evening. |
+| Dark mode | Supported: the base's warm ink-and-ember set, switched by a `.dark` class, following the system setting until the reader picks one | Study sessions often run late in the evening. |
 | Type scale | No `display`; `title` and `heading` keep the base maxima with smaller minima | A narrow app column needs no display size. |
 | Width | `max-w-5xl`, with `max-w-prose` for explanations | One working column on every screen. |
 | Density | Masthead buttons and choice chips at 36px | Secondary, non-destructive controls; primary actions keep 44px. |
@@ -153,13 +154,14 @@ both.
 
 ## Dark mode
 
-- **Switching:** a `.dark` class on `<html>`, with `color-scheme: dark`. The
-  reader's choice is stored in `localStorage` (`lid.theme`) only while it
-  differs from the system: toggling back to what the system shows clears it.
-  Without one, the app follows `prefers-color-scheme` and keeps following it
-  live, and open tabs pick up a change made in another. An inline
-  script in `index.html` applies the same rule before first paint, so there
-  is no flash of the other mode, and `theme-color` follows the page paper.
+- **Switching:** a `.dark` class on `<html>`, which sets `color-scheme: dark`
+  and so picks the dark value of every `light-dark()` token. The reader's
+  choice is stored in `localStorage` (`lid.theme`) only while it differs from
+  the system: toggling back to what the system shows clears it. Without one,
+  the app follows `prefers-color-scheme` and keeps following it live, and open
+  tabs pick up a change made in another. An inline script in `index.html`
+  applies the same rule before first paint, so there is no flash of the other
+  mode, and `theme-color` follows the page paper.
 - **Accent fills:** the accent flips from dark teal to bright teal, so text on
   an accent or rust fill (primary buttons, option keys, choice chips) is set
   in `surface`, which is light paper in light mode and dark ink in dark mode.

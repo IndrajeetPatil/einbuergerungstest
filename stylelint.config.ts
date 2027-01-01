@@ -29,14 +29,14 @@ const config: Config = {
     ],
 
     // Size: raw counts of what the stylesheet contains.
-    "projectwallace/max-file-size": 9163,
-    "projectwallace/max-lines-of-code": 247,
-    "projectwallace/max-rules": 43,
+    "projectwallace/max-file-size": 8640,
+    "projectwallace/max-lines-of-code": 228,
+    "projectwallace/max-rules": 41,
     "projectwallace/max-atrules": 9,
     "projectwallace/max-selectors": 51,
-    "projectwallace/max-declarations": 187,
-    "projectwallace/max-comments": 12,
-    "projectwallace/max-comment-size": 1148,
+    "projectwallace/max-declarations": 168,
+    "projectwallace/max-comments": 10,
+    "projectwallace/max-comment-size": 930,
     "projectwallace/max-embedded-content-size": 466,
 
     // Complexity. The average rules accept whole numbers only, so they sit at
@@ -50,10 +50,10 @@ const config: Config = {
     "projectwallace/max-average-declarations-per-rule": 4,
     "projectwallace/max-average-selector-complexity": 2,
     "projectwallace/max-average-selector-specificity": [0, 1.1569, 0.4118],
-    "projectwallace/max-important-ratio": 0.0107,
+    "projectwallace/max-important-ratio": 0,
     "projectwallace/max-spacing-resets": 0,
     "projectwallace/min-selector-uniqueness-ratio": 0.9019,
-    "projectwallace/min-declaration-uniqueness-ratio": 0.7165,
+    "projectwallace/min-declaration-uniqueness-ratio": 0.7202,
 
     // Design tokens: how many distinct values the design uses.
     "projectwallace/max-unique-colors": 28,
