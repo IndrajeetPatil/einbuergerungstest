@@ -29,7 +29,6 @@ straightforward code.
 
 | Area | Files |
 | --- | --- |
-| IndexedDB layer | `src/lib/progressDb.ts` |
 | Hand-rolled SVG chart | `src/components/ScoreChart.tsx` |
 | Session state transitions | `src/lib/session.ts` |
 | Sampling and shuffling | `src/lib/quiz.ts` |

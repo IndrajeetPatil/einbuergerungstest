@@ -42,7 +42,7 @@ flowchart LR
 | Hooks | `src/lib/use*.ts` | Summary, view, trainer, quiz and backup controllers; quiz actions read the latest session |
 | Schemas | `src/lib/schemas.ts` | Zod schemas and inferred types for every value that crosses a boundary |
 | API | `src/lib/api.ts` | The app's only entry to progress: summary, settings, sessions, answers, backups |
-| Store | `src/lib/progress.ts`, `progressViews.ts`, `progressDb.ts`, `backup.ts` | Pure changes and answer judging, statistics, the IndexedDB transaction, backup files — see [Progress database](progress-database.md) |
+| Store | `src/lib/progress.ts`, `progressViews.ts`, `progressDb.ts`, `backup.ts` | Pure changes and answer judging, statistics, the IndexedDB transaction (through `idb`), backup files — see [Progress database](progress-database.md) |
 | Hosting | `vite.config.ts`, `.github/workflows/pages.yml` | `vp preview` locally; GitHub Pages with `PAGES_BASE=/<repository>/` |
 
 ## Request flow
