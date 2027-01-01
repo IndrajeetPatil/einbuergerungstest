@@ -1,7 +1,7 @@
 // Runtime schemas for every value that crosses a trust boundary: the bundled
 // catalogue, progress-store inputs, IndexedDB records, backup files and
 // localStorage. Types are inferred from them, so validation and typing cannot
-// drift apart.
+// drift apart. Values the app computes itself are plain types.
 import { z as zod } from "zod/mini";
 
 const OPTION_COUNT = 4;
@@ -111,29 +111,26 @@ const storedSessionSchema = zod.object({
 type StoredSession = zod.infer<typeof storedSessionSchema>;
 
 /** A finished session with its score. */
-const sessionSummarySchema = zod.extend(storedSessionSchema, {
-  finishedAt: text,
+interface SessionSummary extends StoredSession {
+  finishedAt: string;
   /** First attempts only; retries inside a practice session do not count. */
-  answered: zod.int(),
-  correct: zod.int(),
-});
-type SessionSummary = zod.infer<typeof sessionSummarySchema>;
+  answered: number;
+  correct: number;
+}
 
-const questionStatSchema = zod.object({
-  attempts: zod.int(),
-  correct: zod.int(),
-  lastAt: zod.string(),
+interface QuestionStat {
+  attempts: number;
+  correct: number;
+  lastAt: string;
   /** Most recent results first: `1` = correct, `0` = wrong (at most 5). */
-  recent: zod.string().check(zod.regex(/^[01]*$/u)),
-});
-type QuestionStat = zod.infer<typeof questionStatSchema>;
+  recent: string;
+}
 
-const summarySchema = zod.object({
-  settings: settingsSchema,
-  sessions: zod.array(sessionSummarySchema),
-  stats: zod.record(zod.string(), questionStatSchema),
-});
-type Summary = zod.infer<typeof summarySchema>;
+interface Summary {
+  settings: Settings;
+  sessions: SessionSummary[];
+  stats: Record<string, QuestionStat>;
+}
 
 const answerInputSchema = zod.object({
   questionId: zod.string(),
