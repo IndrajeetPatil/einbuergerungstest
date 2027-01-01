@@ -1,11 +1,12 @@
 """Pinned sources of the question data: download, verify and read them."""
 
 lazy import hashlib
-lazy import json
 lazy import urllib.request
 lazy from dataclasses import dataclass
 lazy from pathlib import Path
 lazy from typing import Final
+
+lazy from pydantic import BaseModel, ConfigDict, TypeAdapter
 
 lazy from photos import REPLACEMENTS, cache_name
 
@@ -88,36 +89,59 @@ class ExplanationEntry:
     correct_option: str
 
 
-def as_dict(value: object) -> dict[str, object]:
-    """Narrow a JSON value to an object, failing on anything else."""
-    if not isinstance(value, dict):
-        msg = f"expected a JSON object, got {type(value).__name__}"
-        raise SourceError(msg)
-    return {str(key): item for key, item in value.items()}
+class _Source(BaseModel):
+    """The fields the build reads of a JSON source, with strict types; others are ignored."""
+
+    model_config = ConfigDict(strict=True, frozen=True)
 
 
-def as_list(value: object) -> list[object]:
-    """Narrow a JSON value to an array."""
-    if not isinstance(value, list):
-        msg = f"expected a JSON array, got {type(value).__name__}"
-        raise SourceError(msg)
-    return list(value)
+class _Wording(_Source):
+    q: str
+    o: tuple[str, ...]
 
 
-def as_str(value: object) -> str:
-    """Narrow a JSON value to a string."""
-    if not isinstance(value, str):
-        msg = f"expected a string, got {type(value).__name__}"
-        raise SourceError(msg)
-    return value
+class _KeyQuestion(_Wording):
+    id: str
+    a: int
+    img: str | None = None
 
 
-def as_int(value: object) -> int:
-    """Narrow a JSON value to an integer."""
-    if isinstance(value, bool) or not isinstance(value, int):
-        msg = f"expected an integer, got {type(value).__name__}"
-        raise SourceError(msg)
-    return value
+class _KeyState(_Source):
+    questions: list[_KeyQuestion]
+
+
+class _KeyOrigin(_Source):
+    pdf_sha256: str
+
+
+class _KeyFile(_Source):
+    source: _KeyOrigin
+    general: list[_KeyQuestion]
+    states: dict[str, _KeyState]
+
+
+class _Option(_Source):
+    de: str
+
+
+class _Note(_Source):
+    options: list[_Option]
+    correct: int
+    exp_en: str
+    exp_de: str
+
+
+class _GeneralNote(_Note):
+    id: int
+
+
+class _NoteState(_Source):
+    questions: list[_Note]
+
+
+class _NoteFile(_Source):
+    general: list[_GeneralNote]
+    states: dict[str, _NoteState]
 
 
 def _download(url: str, path: Path) -> None:
@@ -169,66 +193,50 @@ def fetch(*, refresh: bool) -> None:
         verify_photo(qid, CACHE / cache_name(qid), photo.sha256)
 
 
-def read_json(name: str) -> object:
-    """A cached JSON source."""
-    value: object = json.loads((CACHE / name).read_text(encoding="utf-8"))
-    return value
+def read_source(name: str) -> bytes:
+    """Content of a cached source."""
+    return (CACHE / name).read_bytes()
 
 
-def _key_entry(section: str, raw: object) -> KeyEntry:
-    entry = as_dict(raw)
+def _key_entry(section: str, entry: _KeyQuestion) -> KeyEntry:
     return KeyEntry(
-        qid=as_str(entry["id"]),
+        qid=entry.id,
         section=section,
-        question=as_str(entry["q"]),
-        options=tuple(as_str(option) for option in as_list(entry["o"])),
-        answer=as_int(entry["a"]),
-        has_picture=entry.get("img") is not None,
+        question=entry.q,
+        options=entry.o,
+        answer=entry.a,
+        has_picture=entry.img is not None,
     )
 
 
-def answer_key(raw: object) -> list[KeyEntry]:
+def answer_key(content: bytes) -> list[KeyEntry]:
     """General then state questions of the answer key, in catalogue order."""
-    data = as_dict(raw)
-    if as_str(as_dict(data["source"])["pdf_sha256"]) != PDF_SHA256:
+    data = _KeyFile.model_validate_json(content)
+    if data.source.pdf_sha256 != PDF_SHA256:
         msg = "the answer key was built from a different catalogue edition"
         raise SourceError(msg)
-    states = as_dict(data["states"])
-    general = [_key_entry("g", entry) for entry in as_list(data["general"])]
+    general = [_key_entry("g", entry) for entry in data.general]
     local = [
-        _key_entry(code, entry)
-        for code, _, _ in STATES
-        for entry in as_list(as_dict(states[code])["questions"])
+        _key_entry(code, entry) for code, _, _ in STATES for entry in data.states[code].questions
     ]
     return general + local
 
 
-def translations(raw: object) -> dict[str, Translation]:
+def translations(content: bytes) -> dict[str, Translation]:
     """English wording keyed by question id."""
-    result: dict[str, Translation] = {}
-    for qid, value in as_dict(raw).items():
-        entry = as_dict(value)
-        options = tuple(as_str(option) for option in as_list(entry["o"]))
-        result[qid] = Translation(as_str(entry["q"]), options)
-    return result
+    wordings = TypeAdapter(dict[str, _Wording]).validate_json(content)
+    return {qid: Translation(entry.q, entry.o) for qid, entry in wordings.items()}
 
 
-def _explanation(raw: object) -> ExplanationEntry:
-    entry = as_dict(raw)
-    options = as_list(entry["options"])
-    correct = as_dict(options[as_int(entry["correct"])])
-    return ExplanationEntry(as_str(entry["exp_en"]), as_str(entry["exp_de"]), as_str(correct["de"]))
+def _explanation(note: _Note) -> ExplanationEntry:
+    return ExplanationEntry(note.exp_en, note.exp_de, note.options[note.correct].de)
 
 
-def explanations(raw: object) -> dict[str, ExplanationEntry]:
+def explanations(content: bytes) -> dict[str, ExplanationEntry]:
     """Explanations keyed by question id."""
-    data = as_dict(raw)
-    result = {
-        f"g{as_int(as_dict(entry)['id'])}": _explanation(entry)
-        for entry in as_list(data["general"])
-    }
-    states = as_dict(data["states"])
+    data = _NoteFile.model_validate_json(content)
+    result = {f"g{note.id}": _explanation(note) for note in data.general}
     for code, _, slug in STATES:
-        entries = as_list(as_dict(states[slug])["questions"])
-        result |= {f"{code}{number}": _explanation(e) for number, e in enumerate(entries, 1)}
+        notes = data.states[slug].questions
+        result |= {f"{code}{number}": _explanation(note) for number, note in enumerate(notes, 1)}
     return result
