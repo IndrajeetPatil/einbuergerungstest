@@ -1,6 +1,6 @@
 // Behaviour of the quiz view: choosing, checking, moving and finishing, with
 // the API calls. Kept apart from the markup so each piece stays simple.
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import { api } from "./api.ts";
 import { question as findQuestion } from "./catalogue.ts";
@@ -102,27 +102,18 @@ async function record(
 }
 
 /**
- * Submits the session once, re-enabling submission if saving fails.
+ * Submits the session, ignoring further calls until it has settled.
  * @param options - The latest session and completion and error callbacks.
  * @returns Whether a submission is in flight, and the submit action.
  */
 function useSubmit(
   options: Pick<QuizOptions, "latest" | "onFinished" | "onError">,
 ): { busy: boolean; submitNow: () => void } {
-  const [busy, setBusy] = useState(false);
-  const { latest, onFinished, onError } = options;
+  const [busy, startSubmit] = useTransition();
   const submitNow = () => {
-    if (busy) {
-      return;
+    if (!busy) {
+      startSubmit(async () => submit(options.latest(), options));
     }
-    setBusy(true);
-    void submit(latest(), {
-      onFinished,
-      onError: (message) => {
-        onError(message);
-        setBusy(false);
-      },
-    });
   };
   return { busy, submitNow };
 }
