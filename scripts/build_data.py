@@ -146,7 +146,7 @@ def explanation_texts(qid: str, note: ExplanationEntry) -> tuple[str, str | None
 def picture_problems(entry: KeyEntry, official: OfficialQuestion, *, found: bool) -> list[str]:
     """Detection must agree with the answer key; third-party photos need a replacement."""
     problems: list[str] = []
-    if found != entry.has_picture:
+    if found != (entry.image is not None):
         problems.append(f"{entry.qid}: picture detection disagrees with the answer key")
     if unreplaced(entry.qid, official.credit):
         problems.append(

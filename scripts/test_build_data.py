@@ -13,19 +13,30 @@ lazy from build_data import (
 lazy from pdf_text import OfficialQuestion
 lazy from sources import ExplanationEntry, KeyEntry
 
-OFFICIAL: Final = OfficialQuestion("g9", 9, 3, "Was gilt?", "", ("ja", "nein", "nie", "oft"))
-KEY: Final = KeyEntry("g9", "g", "Was gilt?", ("ja", "nein", "nie", "oft"), 0, has_picture=False)
+OPTIONS: Final = ("ja", "nein", "nie", "oft")
+OFFICIAL: Final = OfficialQuestion("g9", 9, 3, "Was gilt?", "", OPTIONS)
+KEY: Final = KeyEntry(id="g9", q="Was gilt?", o=OPTIONS, a=0)
+
+
+def explanation(english: str, german: str, correct: int) -> ExplanationEntry:
+    options = [{"de": option} for option in OPTIONS]
+    return ExplanationEntry.model_validate({
+        "exp_en": english,
+        "exp_de": german,
+        "options": options,
+        "correct": correct,
+    })
 
 
 def test_wording_must_match_the_pdf() -> None:
     assert wording_problems(KEY, OFFICIAL) == []
-    other = KeyEntry("g9", "g", "Was gilt nicht?", KEY.options, 0, has_picture=False)
+    other = KeyEntry(id="g9", q="Was gilt nicht?", o=OPTIONS, a=0)
     assert wording_problems(other, OFFICIAL) == ["g9: wording differs from the PDF"]
 
 
 def test_explanation_must_name_the_official_answer() -> None:
-    right = ExplanationEntry("Yes.", "Ja.", "ja")
-    wrong = ExplanationEntry("No.", "Nein.", "nein")
+    right = explanation("Yes.", "Ja.", 0)
+    wrong = explanation("No.", "Nein.", 1)
     assert explanation_problems(KEY, OFFICIAL, right) == []
     assert explanation_problems(KEY, OFFICIAL, wrong) == [
         "g9: explanation names another answer ('nein')",
@@ -33,7 +44,7 @@ def test_explanation_must_name_the_official_answer() -> None:
 
 
 def test_explanation_texts_drop_boilerplate_and_apply_overrides() -> None:
-    boilerplate = ExplanationEntry("Because.", "Die richtige Antwort ist: ja", "ja")
+    boilerplate = explanation("Because.", "Die richtige Antwort ist: ja", 0)
     assert explanation_texts("g9", boilerplate) == ("Because.", None)
     english, german = explanation_texts("HB4", boilerplate)
     assert english.startswith("Bremen lowered the voting age")
@@ -47,8 +58,8 @@ def test_document_lists_all_sixteen_states() -> None:
 
 
 def test_third_party_photos_need_a_free_replacement() -> None:
-    credited = OfficialQuestion("g9", 9, 3, "Was zeigt das Bild?", "© Agentur", KEY.options)
-    pictured = KeyEntry("g9", "g", KEY.question, KEY.options, 0, has_picture=True)
+    credited = OfficialQuestion("g9", 9, 3, "Was zeigt das Bild?", "© Agentur", OPTIONS)
+    pictured = KeyEntry(id="g9", q="Was gilt?", o=OPTIONS, a=0, img="g9.png")
     assert picture_problems(pictured, credited, found=True) == [
         "g9: third-party photo (© Agentur) has no entry in photos.py",
     ]

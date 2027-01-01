@@ -36,17 +36,21 @@ def test_answer_key_rejects_another_edition() -> None:
         answer_key(encode({"source": {"pdf_sha256": "other"}, "general": [], "states": {}}))
 
 
-def test_answer_key_reads_general_questions() -> None:
+def test_answer_key_reads_general_then_state_questions() -> None:
     entry = {"id": "g1", "q": "Frage?", "o": ["a", "b", "c", "d"], "a": 3, "img": None}
-    states = {code: {"questions": []} for code, _, _ in STATES}
+    states: dict[str, object] = {code: {"questions": []} for code, _, _ in STATES}
+    states["TH"] = {"questions": [entry | {"id": "TH10"}]}
     data = {"source": {"pdf_sha256": PDF_SHA256}, "general": [entry], "states": states}
     key = answer_key(encode(data))
-    assert [(item.qid, item.answer, item.has_picture) for item in key] == [("g1", 3, False)]
+    assert [(item.qid, item.section, item.answer) for item in key] == [
+        ("g1", "g", 3),
+        ("TH10", "TH", 3),
+    ]
 
 
 def test_translations_are_keyed_by_id() -> None:
     assert translations(encode({"g1": {"q": "Question?", "o": ["a", "b"]}})) == {
-        "g1": Translation("Question?", ("a", "b")),
+        "g1": Translation(q="Question?", o=("a", "b")),
     }
 
 
