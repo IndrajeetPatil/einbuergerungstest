@@ -1,6 +1,9 @@
 // Keeps the progress document in IndexedDB. Each change reads, transforms and
 // writes the document in one readwrite transaction, so two open tabs cannot
 // overwrite each other's answers, and a change that throws writes nothing.
+import { openDB } from "idb";
+import type { DBSchema, IDBPDatabase } from "idb";
+
 import { EMPTY_PROGRESS } from "./progress.ts";
 import type { Change } from "./progress.ts";
 import { progressSchema } from "./schemas.ts";
@@ -11,29 +14,12 @@ const DB_VERSION = 1;
 const STORE = "progress";
 const KEY = "progress";
 
-let connection: Promise<IDBDatabase> | null = null;
-
-async function settle<Value>(request: IDBRequest<Value>): Promise<Value> {
-  const { promise, resolve, reject } = Promise.withResolvers<Value>();
-  request.addEventListener("success", () => {
-    resolve(request.result);
-  });
-  request.addEventListener("error", () => {
-    reject(request.error ?? new Error("IndexedDB request failed"));
-  });
-  return promise;
+/** Stored values stay `unknown` until `progressSchema` has checked them. */
+interface ProgressDb extends DBSchema {
+  [STORE]: { key: string; value: unknown };
 }
 
-async function completion(transaction: IDBTransaction): Promise<void> {
-  const { promise, resolve, reject } = Promise.withResolvers<undefined>();
-  transaction.addEventListener("complete", () => {
-    resolve(undefined);
-  });
-  transaction.addEventListener("abort", () => {
-    reject(transaction.error ?? new Error("IndexedDB transaction aborted"));
-  });
-  await promise;
-}
+let connection: Promise<IDBPDatabase<ProgressDb>> | null = null;
 
 /** Asks the browser not to evict the data under storage pressure. */
 async function persist(): Promise<void> {
@@ -44,17 +30,17 @@ async function persist(): Promise<void> {
   }
 }
 
-async function openDatabase(): Promise<IDBDatabase> {
-  const request = indexedDB.open(DB_NAME, DB_VERSION);
-  // Version upgrades are the place for future schema migrations.
-  request.addEventListener("upgradeneeded", () => {
-    request.result.createObjectStore(STORE);
-  });
+async function openDatabase(): Promise<IDBPDatabase<ProgressDb>> {
   void persist();
-  return settle(request);
+  return openDB<ProgressDb>(DB_NAME, DB_VERSION, {
+    // Version upgrades are the place for future schema migrations.
+    upgrade: (db) => {
+      db.createObjectStore(STORE);
+    },
+  });
 }
 
-async function database(): Promise<IDBDatabase> {
+async function database(): Promise<IDBPDatabase<ProgressDb>> {
   connection ??= openDatabase();
   return connection;
 }
@@ -72,27 +58,12 @@ async function readProgress<Result>(
   view: (progress: Progress) => Result,
 ): Promise<Result> {
   const db = await database();
-  const transaction = db.transaction(STORE, "readonly");
-  const stored: unknown = await settle(transaction.objectStore(STORE).get(KEY));
-  return view(decode(stored));
-}
-
-function applyOrAbort<Result>(
-  transaction: IDBTransaction,
-  change: (progress: Progress) => Change<Result>,
-  stored: unknown,
-): Change<Result> {
-  try {
-    return change(decode(stored));
-  } catch (error) {
-    transaction.abort();
-    throw error;
-  }
+  return view(decode(await db.get(STORE, KEY)));
 }
 
 /**
  * Applies a change to the progress document in one transaction.
- * @param change - Pure transformation; throwing aborts and writes nothing.
+ * @param change - Pure transformation; throwing writes nothing.
  * @returns What the change returns, once the write has been committed.
  */
 async function changeProgress<Result>(
@@ -100,11 +71,13 @@ async function changeProgress<Result>(
 ): Promise<Result> {
   const db = await database();
   const transaction = db.transaction(STORE, "readwrite");
-  const store = transaction.objectStore(STORE);
-  const stored: unknown = await settle(store.get(KEY));
-  const next = applyOrAbort(transaction, change, stored);
-  store.put(next.progress, KEY);
-  await completion(transaction);
+  // The write is queued only once the change has succeeded, so a change that
+  // throws leaves the transaction to complete without writing.
+  const next = change(decode(await transaction.store.get(KEY)));
+  await Promise.all([
+    transaction.store.put(next.progress, KEY),
+    transaction.done,
+  ]);
   return next.result;
 }
 

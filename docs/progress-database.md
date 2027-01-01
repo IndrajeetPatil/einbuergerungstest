@@ -53,12 +53,12 @@ id. Documents without `nextSessionId` count from their highest session id.
 | --- | --- | --- |
 | Changes | `src/lib/progress.ts` | Pure functions from one document to the next; validation and answer judging |
 | Views | `src/lib/progressViews.ts` | Settings with defaults, session scores, per-question statistics |
-| Storage | `src/lib/progressDb.ts` | Reads the document, applies a change and writes it in one `readwrite` transaction |
+| Storage | `src/lib/progressDb.ts` | Reads the document, applies a change and writes it in one `readwrite` transaction, through [`idb`](https://github.com/jakearchibald/idb) |
 | API | `src/lib/api.ts` | The calls the app makes: summary, settings, sessions, answers, backups |
 
 Because each change runs inside one transaction, two open tabs cannot overwrite
 each other's answers, and a change that throws (an unknown question, a
-finished session, a malformed value) aborts the transaction and writes nothing.
+finished session, a malformed value) never reaches the write.
 The app asks the browser to keep the data persistent
 (`navigator.storage.persist()`), so it is not evicted under storage pressure.
 
@@ -108,7 +108,7 @@ browser's site data deletes the progress, so export a backup now and then.
 
 `progress.version` and the IndexedDB version (`DB_VERSION` in
 `progressDb.ts`) are the places for future migrations: bump the version,
-convert old documents in the `upgradeneeded` handler or when decoding, and
+convert old documents in the `upgrade` callback or when decoding, and
 keep reading backups of every earlier version. Never change the meaning of
 an existing field in place.
 
