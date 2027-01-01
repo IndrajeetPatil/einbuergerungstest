@@ -1,12 +1,12 @@
 """Pinned sources of the question data: download, verify and read them."""
 
 lazy import hashlib
+lazy import string
 lazy import urllib.request
-lazy from dataclasses import dataclass
 lazy from pathlib import Path
 lazy from typing import Final
 
-lazy from pydantic import BaseModel, ConfigDict, TypeAdapter
+lazy from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 lazy from photos import REPLACEMENTS, cache_name
 
@@ -60,54 +60,36 @@ class SourceError(Exception):
     """A source is missing, changed or malformed."""
 
 
-@dataclass(frozen=True, slots=True)
-class KeyEntry:
-    """A question in the answer key."""
-
-    qid: str
-    section: str
-    question: str
-    options: tuple[str, ...]
-    answer: int
-    has_picture: bool
-
-
-@dataclass(frozen=True, slots=True)
-class Translation:
-    """English wording of a question."""
-
-    question: str
-    options: tuple[str, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class ExplanationEntry:
-    """Explanations and the correct option as the explanation source knows them."""
-
-    english: str
-    german: str
-    correct_option: str
-
-
 class _Source(BaseModel):
     """The fields the build reads of a JSON source, with strict types; others are ignored."""
 
     model_config = ConfigDict(strict=True, frozen=True)
 
 
-class _Wording(_Source):
-    q: str
-    o: tuple[str, ...]
+class Translation(_Source):
+    """English wording of a question."""
+
+    question: str = Field(alias="q")
+    options: tuple[str, ...] = Field(alias="o")
 
 
-class _KeyQuestion(_Wording):
-    id: str
-    a: int
-    img: str | None = None
+class KeyEntry(_Source):
+    """A question in the answer key."""
+
+    qid: str = Field(alias="id")
+    question: str = Field(alias="q")
+    options: tuple[str, ...] = Field(alias="o")
+    answer: int = Field(alias="a")
+    image: str | None = Field(default=None, alias="img")
+
+    @property
+    def section(self) -> str:
+        """The id without its number: `g` for general questions, else the state's code."""
+        return self.qid.rstrip(string.digits)
 
 
 class _KeyState(_Source):
-    questions: list[_KeyQuestion]
+    questions: list[KeyEntry]
 
 
 class _KeyOrigin(_Source):
@@ -116,7 +98,7 @@ class _KeyOrigin(_Source):
 
 class _KeyFile(_Source):
     source: _KeyOrigin
-    general: list[_KeyQuestion]
+    general: list[KeyEntry]
     states: dict[str, _KeyState]
 
 
@@ -124,24 +106,31 @@ class _Option(_Source):
     de: str
 
 
-class _Note(_Source):
+class ExplanationEntry(_Source):
+    """Explanations and the correct option as the explanation source knows them."""
+
+    english: str = Field(alias="exp_en")
+    german: str = Field(alias="exp_de")
     options: list[_Option]
     correct: int
-    exp_en: str
-    exp_de: str
+
+    @property
+    def correct_option(self) -> str:
+        """German wording of the correct option."""
+        return self.options[self.correct].de
 
 
-class _GeneralNote(_Note):
+class _GeneralExplanation(ExplanationEntry):
     id: int
 
 
-class _NoteState(_Source):
-    questions: list[_Note]
+class _ExplanationState(_Source):
+    questions: list[ExplanationEntry]
 
 
-class _NoteFile(_Source):
-    general: list[_GeneralNote]
-    states: dict[str, _NoteState]
+class _ExplanationFile(_Source):
+    general: list[_GeneralExplanation]
+    states: dict[str, _ExplanationState]
 
 
 def _download(url: str, path: Path) -> None:
@@ -198,45 +187,26 @@ def read_source(name: str) -> bytes:
     return (CACHE / name).read_bytes()
 
 
-def _key_entry(section: str, entry: _KeyQuestion) -> KeyEntry:
-    return KeyEntry(
-        qid=entry.id,
-        section=section,
-        question=entry.q,
-        options=entry.o,
-        answer=entry.a,
-        has_picture=entry.img is not None,
-    )
-
-
 def answer_key(content: bytes) -> list[KeyEntry]:
     """General then state questions of the answer key, in catalogue order."""
     data = _KeyFile.model_validate_json(content)
     if data.source.pdf_sha256 != PDF_SHA256:
         msg = "the answer key was built from a different catalogue edition"
         raise SourceError(msg)
-    general = [_key_entry("g", entry) for entry in data.general]
-    local = [
-        _key_entry(code, entry) for code, _, _ in STATES for entry in data.states[code].questions
-    ]
-    return general + local
+    local = [entry for code, _, _ in STATES for entry in data.states[code].questions]
+    return data.general + local
 
 
 def translations(content: bytes) -> dict[str, Translation]:
     """English wording keyed by question id."""
-    wordings = TypeAdapter(dict[str, _Wording]).validate_json(content)
-    return {qid: Translation(entry.q, entry.o) for qid, entry in wordings.items()}
-
-
-def _explanation(note: _Note) -> ExplanationEntry:
-    return ExplanationEntry(note.exp_en, note.exp_de, note.options[note.correct].de)
+    return TypeAdapter(dict[str, Translation]).validate_json(content)
 
 
 def explanations(content: bytes) -> dict[str, ExplanationEntry]:
     """Explanations keyed by question id."""
-    data = _NoteFile.model_validate_json(content)
-    result = {f"g{note.id}": _explanation(note) for note in data.general}
+    data = _ExplanationFile.model_validate_json(content)
+    result: dict[str, ExplanationEntry] = {f"g{note.id}": note for note in data.general}
     for code, _, slug in STATES:
         notes = data.states[slug].questions
-        result |= {f"{code}{number}": _explanation(note) for number, note in enumerate(notes, 1)}
+        result |= {f"{code}{number}": note for number, note in enumerate(notes, 1)}
     return result
