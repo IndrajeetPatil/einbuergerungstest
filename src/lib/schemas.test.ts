@@ -123,10 +123,16 @@ const CONSTRAINT_CASES: Case[] = [
     { ...PROGRESS, sessions: [{ ...SESSION, questionCount: 0 }] },
   ],
   [
-    "storedSession.durationMs < 0",
+    "storedSession.durationMs non-integer",
     progressSchema,
-    { ...PROGRESS, sessions: [{ ...SESSION, durationMs: -1 }] },
+    { ...PROGRESS, sessions: [{ ...SESSION, durationMs: 1.5 }] },
   ],
+  [
+    "answerInput.timeMs < 0",
+    answerInputSchema,
+    { questionId: "g1", position: 0, chosen: 0, timeMs: -1 },
+  ],
+  ["finishInput.durationMs < 0", finishInputSchema, { durationMs: -1 }],
   [
     "storedAnswer.id < 1",
     progressSchema,
@@ -234,6 +240,15 @@ describe("iso datetime validation", () => {
 describe("integer, range, URL, and collection constraints", () => {
   test.each(CONSTRAINT_CASES)("rejects %s", (_name, schema, value) => {
     expect(schema.safeParse(value).success).toBe(false);
+  });
+
+  test("normalises legacy negative stored session durationMs to 0", () => {
+    const parsed = progressSchema.parse({
+      ...PROGRESS,
+      sessions: [{ ...SESSION, durationMs: -5000 }],
+    });
+
+    expect(parsed.sessions[0]?.durationMs).toBe(0);
   });
 });
 

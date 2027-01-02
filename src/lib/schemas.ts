@@ -12,6 +12,14 @@ const atLeastOne = zod.minimum(1);
 const count = zod.int().check(atLeastZero);
 const positiveId = zod.int().check(atLeastOne);
 const duration = zod.number().check(atLeastZero);
+/**
+ * Older v1 documents could persist negative `discardSession` durations on clock
+ * skew; normalise them at the storage boundary so existing records stay readable.
+ */
+const clampedStoredInt = zod.pipe(
+  zod.int(),
+  zod.transform((value) => Math.max(0, value)),
+);
 const LAST_OPTION = OPTION_COUNT - 1;
 
 const STATE_CODES = [
@@ -118,7 +126,7 @@ const storedSessionSchema = zod.strictObject({
   questionCount: positiveId,
   startedAt: isoDatetimeSchema,
   finishedAt: zod.nullable(isoDatetimeSchema),
-  durationMs: zod.nullable(count),
+  durationMs: zod.nullable(clampedStoredInt),
 });
 type StoredSession = zod.infer<typeof storedSessionSchema>;
 
