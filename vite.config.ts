@@ -61,12 +61,18 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts"],
-    reporters: isCI ? ["dot", "github-actions"] : ["default"],
-    // `vitest doctor` measured worker threads faster than the default forks for
-    // this suite. Isolation stays on, so module state still cannot leak
-    // between files.
+    dir: "src",
+    include: ["**/*.test.ts"],
+    // Only override reporters in CI so Vitest keeps its automatic `agent`
+    // reporter when a coding agent runs tests locally.
+    ...(isCI ? { reporters: ["dot", "github-actions"] } : {}),
+    // `vitest doctor` measured `isolate: false` with `maxWorkers: 3` ~40%
+    // faster with coverage because pure `src/lib/` tests share the parsed
+    // catalogue across at most three worker threads while `restoreMocks` and
+    // `unstubGlobals` reset per-test stubs.
     pool: "threads",
+    isolate: false,
+    maxWorkers: 3,
     // Undo `vi.spyOn` and module mocks before each test so they cannot leak.
     restoreMocks: true,
     unstubGlobals: true,
