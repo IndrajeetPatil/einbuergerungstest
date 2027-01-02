@@ -1,4 +1,4 @@
-// State of the session in progress: option order, answers, flags, timing and
+// State of the session in progress: option order, answers, flags, timing, and
 // the practice retry queue. Pure transitions, persisted to localStorage.
 import { hasQuestion } from "./catalogue.ts";
 import { EXAM, optionOrder } from "./quiz.ts";

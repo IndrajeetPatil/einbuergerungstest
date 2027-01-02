@@ -1,5 +1,5 @@
 // Runtime schemas for every value that crosses a trust boundary: the bundled
-// catalogue, progress-store inputs, IndexedDB records, backup files and
+// catalogue, progress-store inputs, IndexedDB records, backup files, and
 // localStorage. Types are inferred from them, so validation and typing cannot
 // drift apart. Values the app computes itself are plain types.
 import { z as zod } from "zod/mini";

@@ -1,4 +1,4 @@
-// Keeps the progress document in IndexedDB. Each change reads, transforms and
+// Keeps the progress document in IndexedDB. Each change reads, transforms, and
 // writes the document in one readwrite transaction, so two open tabs cannot
 // overwrite each other's answers, and a change that throws writes nothing.
 import { openDB } from "idb";
