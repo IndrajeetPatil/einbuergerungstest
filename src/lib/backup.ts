@@ -18,7 +18,7 @@ function requireKnownSessions(progress: Progress): void {
   const ids = new Set(progress.sessions.map((session) => session.id));
   const orphan = progress.answers.find((answer) => !ids.has(answer.sessionId));
   if (orphan !== undefined) {
-    throw new ValidationError(`answer ${orphan.id} has no session`);
+    throw new ValidationError("answer has no session");
   }
 }
 

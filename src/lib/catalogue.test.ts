@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import {
+  hasQuestion,
   label,
   optionText,
   question,
@@ -14,6 +15,8 @@ const berlin = required(questions.find((entry) => entry.state === "BE"));
 
 describe(question, () => {
   test("finds a question by id and rejects unknown ids", () => {
+    expect(hasQuestion(general.id)).toBe(true);
+    expect(hasQuestion("nope")).toBe(false);
     expect(question(general.id)).toBe(general);
     expect(() => question("nope")).toThrow(/unknown question/u);
   });

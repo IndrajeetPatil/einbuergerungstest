@@ -188,6 +188,28 @@ describe("progress", () => {
     );
   });
 
+  test("rejects unknown question without reflecting raw input", () => {
+    const { progress, id } = opened(PRACTICE_START);
+
+    expect(() =>
+      recordAnswer(progress, {
+        sessionId: id,
+        input: answer("untrusted<tag>", 0),
+      }),
+    ).toThrow(new ValidationError("unknown question"));
+  });
+
+  test("clamps negative discard durations on clock skew", () => {
+    const { progress, id } = opened(PRACTICE_START);
+    const used = discardSession(
+      answered(progress, [{ sessionId: id, input: answer("g1", 0) }]),
+      id,
+      new Date(at(0).getTime() - 5000),
+    );
+
+    expect(sessions(used)).toMatchObject([{ durationMs: 0 }]);
+  });
+
   test("rejects unknown sessions and invalid session starts", () => {
     expect(() => recordAnswer(EMPTY_PROGRESS, { sessionId: 99 })).toThrow(
       /unknown session/u,

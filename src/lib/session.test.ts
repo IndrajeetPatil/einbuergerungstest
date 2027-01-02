@@ -172,6 +172,22 @@ describe("persistence", () => {
 
     expect(load()).toBeNull();
   });
+
+  test("ignores saved sessions with unknown question ids or out-of-range index", () => {
+    const valid = practice([first()]);
+    const unknownQid = {
+      ...valid,
+      items: valid.items.map((item) => ({ ...item, qid: "g999" })),
+    };
+    store.set("lid.activeSession.v1", JSON.stringify(unknownQid));
+
+    expect(load()).toBeNull();
+
+    const outOfRange = { ...valid, index: valid.items.length };
+    store.set("lid.activeSession.v1", JSON.stringify(outOfRange));
+
+    expect(load()).toBeNull();
+  });
 });
 
 describe(nextStep, () => {

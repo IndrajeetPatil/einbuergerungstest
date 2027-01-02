@@ -10,6 +10,7 @@ import {
   startSession,
 } from "./progress.ts";
 import type { Backup, Progress } from "./schemas.ts";
+import { required } from "./testing.ts";
 
 const AT = new Date(Date.UTC(2026, 9, 31, 10, 0, 0));
 const RIGHT = question("g1").answer;
@@ -71,6 +72,14 @@ test("judges imported answers again instead of trusting the file", () => {
   expect(fromBackup(tampered).answers[0]?.correct).toBe(false);
 });
 
+test("normalises legacy negative session durationMs in imported backups", () => {
+  const backup = structuredClone(toBackup(sample()));
+  const session = required(backup.progress.sessions[0]);
+  session.durationMs = -4000;
+
+  expect(fromBackup(backup).sessions[0]?.durationMs).toBe(0);
+});
+
 test.each([
   { name: "another app's file", value: { app: "other" } },
   { name: "a file that is not an object", value: "progress" },
@@ -83,6 +92,10 @@ test.each([
     value: edited((answer) => {
       answer.questionId = "g999";
     }),
+  },
+  {
+    name: "unexpected fields",
+    value: { ...toBackup(sample()), extra: true },
   },
 ])("rejects $name", ({ value }) => {
   expect(() => fromBackup(value)).toThrow(ValidationError);

@@ -1,4 +1,4 @@
-// Changes to your progress, kept as one document of settings, sessions and
+// Changes to your progress, kept as one document of settings, sessions, and
 // answers. Every change is a pure function from one document to the next, so
 // the IndexedDB layer applies it in a single transaction and a failed check
 // changes nothing. Correctness is judged here against the official answer
@@ -75,7 +75,7 @@ function parse<Schema extends zod.ZodMiniType>(
 function judge(questionId: string, chosen: number | null): boolean {
   const answer = ANSWER_KEY.get(questionId);
   if (answer === undefined) {
-    throw new ValidationError(`unknown question ${questionId}`);
+    throw new ValidationError("unknown question");
   }
   return chosen === answer;
 }
@@ -263,7 +263,10 @@ function discardSession(
         ? {
             ...session,
             finishedAt: now.toISOString(),
-            durationMs: now.getTime() - Date.parse(session.startedAt),
+            durationMs: Math.max(
+              0,
+              now.getTime() - Date.parse(session.startedAt),
+            ),
           }
         : session,
     ),
