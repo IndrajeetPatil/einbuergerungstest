@@ -38,6 +38,10 @@ Fix failures rather than weakening a check: coverage floors only rise, and an
 exception is narrow, commented, and only for a rule that contradicts another
 or forbids a core idiom. Never bypass hooks unless the user asks.
 
+### Fast feedback loop
+
+While iterating on JavaScript or TypeScript changes, run `vp install` if dependencies change, `vp check --fix` to apply formatting and safe lint fixes, `vp run <script>` (or `vpr <script>`) for package tasks, and `vp test run --since-last-run` (or `vp test run` when selection is uncertain or empty) to verify affected tests quickly. Use `--last-failed` only to retry known failures, never after a new edit. Run `make ci`, `make hooks`, and `make hooks-push` before opening or pushing a PR.
+
 ## Lighthouse
 
 Keep audits in `lighthouse.yml` named `lighthouse` and pinned to the reusable
