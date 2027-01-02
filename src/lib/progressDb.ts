@@ -4,7 +4,7 @@
 import { openDB } from "idb";
 import type { DBSchema, IDBPDatabase } from "idb";
 
-import { EMPTY_PROGRESS } from "./progress.ts";
+import { EMPTY_PROGRESS, parse } from "./progress.ts";
 import type { Change } from "./progress.ts";
 import { progressSchema } from "./schemas.ts";
 import type { Progress } from "./schemas.ts";
@@ -45,8 +45,13 @@ async function database(): Promise<IDBPDatabase<ProgressDb>> {
   return connection;
 }
 
+/**
+ * Validates a raw IndexedDB value as a progress document.
+ * @param stored - Value read from IndexedDB, or `undefined` when empty.
+ * @returns The validated progress document.
+ */
 function decode(stored: unknown): Progress {
-  return stored === undefined ? EMPTY_PROGRESS : progressSchema.parse(stored);
+  return stored === undefined ? EMPTY_PROGRESS : parse(progressSchema, stored);
 }
 
 /**
@@ -81,4 +86,4 @@ async function changeProgress<Result>(
   return next.result;
 }
 
-export { changeProgress, readProgress };
+export { changeProgress, decode, readProgress };

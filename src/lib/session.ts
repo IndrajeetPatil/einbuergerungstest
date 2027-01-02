@@ -1,5 +1,6 @@
 // State of the session in progress: option order, answers, flags, timing and
 // the practice retry queue. Pure transitions, persisted to localStorage.
+import { hasQuestion } from "./catalogue.ts";
 import { EXAM, optionOrder } from "./quiz.ts";
 import type { Rng } from "./quiz.ts";
 import { activeSessionSchema } from "./schemas.ts";
@@ -261,21 +262,25 @@ function save(session: ActiveSession | null): void {
   }
 }
 
+function parseStored(raw: string): ActiveSession | null {
+  try {
+    const parsed = activeSessionSchema.safeParse(JSON.parse(raw));
+    return parsed.success &&
+      parsed.data.items.every((item) => hasQuestion(item.qid))
+      ? parsed.data
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Restores the session in progress, ignoring anything malformed.
  * @returns The saved session, or null.
  */
 function load(): ActiveSession | null {
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw === null) {
-    return null;
-  }
-  try {
-    const parsed = activeSessionSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  return raw === null ? null : parseStored(raw);
 }
 
 export {

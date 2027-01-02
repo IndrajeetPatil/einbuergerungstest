@@ -84,6 +84,10 @@ test.each([
       answer.questionId = "g999";
     }),
   },
+  {
+    name: "unexpected fields",
+    value: { ...toBackup(sample()), extra: true },
+  },
 ])("rejects $name", ({ value }) => {
   expect(() => fromBackup(value)).toThrow(ValidationError);
 });

@@ -81,7 +81,7 @@ async function submit(
     const summary = await api.finish(
       final.id,
       answers,
-      Date.now() - final.startedAt,
+      Math.max(0, Date.now() - final.startedAt),
     );
     options.onFinished(summary, final);
   } catch (error) {

@@ -11,6 +11,15 @@ const byId = new Map(questions.map((entry) => [entry.id, entry]));
 const OPTION_KEYS = ["A", "B", "C", "D"] as const;
 
 /**
+ * Whether a question id exists in the catalogue.
+ * @param id - Catalogue id such as `g21` or `BE3`.
+ * @returns True if the id is present.
+ */
+function hasQuestion(id: string): boolean {
+  return byId.has(id);
+}
+
+/**
  * Looks up a question by id.
  * @param id - Catalogue id such as `g21` or `BE3`.
  * @returns The question.
@@ -61,6 +70,7 @@ function label(entry: Question): string {
 
 export {
   catalogue,
+  hasQuestion,
   label,
   OPTION_KEYS,
   optionText,
